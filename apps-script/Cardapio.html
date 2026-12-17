@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700&family=Nunito:wght@400;600;800&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{--coral:#F25160;--marrom:#674C32;--rosa:#F9D8D6;--creme:#F6F1EA;--sombra:0 6px 20px rgba(103,76,50,.12)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:transparent;color:var(--marrom);font-family:Nunito,Arial,sans-serif}
+  body{padding:8px 4px 10px}
+  h2,h3{font-family:'League Spartan',Arial,sans-serif;text-transform:uppercase;letter-spacing:.5px;line-height:1.1}
+  .afetivo{font-family:'Dancing Script',cursive;text-transform:none;color:var(--coral)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 18px}
+  .chip{border:2px solid var(--rosa);background:#fff;color:var(--marrom);border-radius:99px;padding:8px 16px;font:800 .9rem Nunito,Arial,sans-serif;cursor:pointer}
+  .chip.on,.chip:hover{border-color:var(--coral);color:var(--coral)}
+  .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+  .card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:var(--sombra);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+  .card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(103,76,50,.18)}
+  .foto{aspect-ratio:1/1;background:var(--rosa) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:3rem}
+  .corpo{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .corpo h3{font-size:1.02rem}
+  .corpo p{font-size:.86rem;opacity:.8;line-height:1.35}
+  .preco{color:var(--coral);font-weight:800;margin-top:auto;padding-top:6px}
+  .preco small{font-weight:600;color:var(--marrom);opacity:.7}
+  .consulta{font-size:.88rem}
+  .sabores{margin-top:26px;background:var(--creme);border-radius:18px;padding:18px}
+  .sabores h2{font-size:1.2rem;text-align:center;margin-bottom:12px}
+  .sabores .linha{margin-top:10px}
+  .sabores .linha b{display:block;font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+  .tag{display:inline-block;background:#fff;border:1px solid var(--rosa);border-radius:99px;padding:5px 12px;margin:0 4px 6px 0;font-size:.85rem;font-weight:600}
+  .pedir{display:block;width:max-content;margin:22px auto 4px;padding:13px 30px;background:var(--coral);color:#fff;border-radius:14px;font-weight:800;text-decoration:none}
+  .vazio{text-align:center;padding:30px 10px;font-weight:600}
+</style>
+</head>
+<body>
+  <div class="chips" id="chips"></div>
+  <div class="grade" id="grade"></div>
+  <div class="sabores" id="sabores" hidden>
+    <h2>Monte o seu <span class="afetivo">bolo</span></h2>
+    <div id="opcoes"></div>
+  </div>
+  <a class="pedir" id="pedir" target="_top" href="#">Fazer meu pedido</a>
+<script>
+var APP = location.href.split('?')[0];
+var EMOJI = { 'bolos de festa': '🎂', 'bolos do dia a dia': '🍰', 'caseirinhos': '🍰', 'monte voce mesmo': '🧁', 'docinhos': '🍬', 'cookies': '🍪', 'brownies': '🍫', 'madeleines': '🐚', 'macarons': '🍬', 'suspiros': '🍬' };
+var D = null, CAT = 'Todos';
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function brl(n){return Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+function norm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();}
+function emoji(c){return EMOJI[norm(c)]||'🍰';}
+document.getElementById('pedir').href = 'https://script.google.com/macros/s/AKfycbwY5epVZRB2NHp1QMAP16hFfwSL_rv1D_rnBxn-CtEN27N0oX6WwEKu-9zVlLPiC0Fs/exec';
+
+function card(p){
+  var foto = p.foto ? ' style="background-image:url(\'' + esc(p.foto) + '\')">' : '>' + emoji(p.categoria);
+  var preco = p.preco != null
+    ? '<div class="preco">' + (norm(p.categoria) === 'bolos de festa' ? 'a partir de ' : '') + brl(p.preco) + (p.unidade ? ' <small>/ ' + esc(p.unidade) + '</small>' : '') + '</div>'
+    : '<div class="preco consulta">Valor sob consulta</div>';
+  return '<div class="card"><div class="foto"' + foto + '</div><div class="corpo"><h3>' + esc(p.nome) + '</h3>' +
+    (p.descricao ? '<p>' + esc(p.descricao) + '</p>' : '') + preco + '</div></div>';
+}
+function chips(){
+  var cats = ['Todos'];
+  D.cardapio.forEach(function(p){ if (cats.indexOf(p.categoria) < 0) cats.push(p.categoria); });
+  document.getElementById('chips').innerHTML = cats.map(function(c){
+    return '<button class="chip' + (c === CAT ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
+  }).join('');
+}
+function grade(){
+  var l = D.cardapio.filter(function(p){ return CAT === 'Todos' || p.categoria === CAT; });
+  document.getElementById('grade').innerHTML = l.length ? l.map(card).join('') : '<p class="vazio">Em breve por aqui 💕</p>';
+}
+function sabores(){
+  var tipos = {}, ordem = [];
+  (D.opcoes || []).forEach(function(o){ if (norm(o.tipo) === 'tamanho') return; if (!tipos[o.tipo]) { tipos[o.tipo] = []; ordem.push(o.tipo); } tipos[o.tipo].push(o.opcao); });
+  if (!ordem.length) return;
+  document.getElementById('opcoes').innerHTML = ordem.map(function(t){
+    return '<div class="linha"><b>' + esc(({ massa: 'Sabores', sabor: 'Sabores', cobertura: 'Decorações', decoracao: 'Decorações', topo: 'Topo de bolo', recheio: 'Recheios' })[norm(t)] || t) + '</b>' + tipos[t].map(function(x){ return '<span class="tag">' + esc(x) + '</span>'; }).join('') + '</div>';
+  }).join('');
+  document.getElementById('sabores').hidden = false;
+}
+document.addEventListener('click', function(e){
+  var c = e.target.closest('[data-cat]');
+  if (c) { CAT = c.dataset.cat; chips(); grade(); }
+});
+google.script.run.withSuccessHandler(function(d){ D = d; chips(); grade(); sabores(); })
+  .withFailureHandler(function(){ document.getElementById('grade').innerHTML = '<p class="vazio">Não foi possível carregar o cardápio agora.</p>'; })
+  .getDados();
+</script>
+</body>
+</html>

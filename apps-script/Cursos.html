@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700&family=Nunito:wght@400;600;800&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{--coral:#F25160;--marrom:#674C32;--rosa:#F9D8D6;--creme:#F6F1EA;--sombra:0 6px 20px rgba(103,76,50,.12)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:transparent;color:var(--marrom);font-family:Nunito,Arial,sans-serif}
+  body{padding:8px 4px 10px}
+  h3{font-family:'League Spartan',Arial,sans-serif;text-transform:uppercase;letter-spacing:.5px;line-height:1.1}
+  .lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,520px));gap:22px;justify-content:center}
+  .curso{background:#fff;border-radius:18px;overflow:hidden;box-shadow:var(--sombra);display:flex;flex-direction:column}
+  .foto{aspect-ratio:2/1;background:var(--rosa) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:3rem}
+  .corpo{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .corpo h3{font-size:1.2rem}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-weight:600}
+  .tag{background:var(--rosa);color:var(--coral);border-radius:99px;padding:2px 10px;font-weight:800}
+  .corpo p{font-size:.92rem;line-height:1.4}
+  .preco{color:var(--coral);font-weight:800;font-size:1.3rem;margin-top:auto;padding-top:4px}
+  .btn{display:block;text-align:center;background:var(--coral);color:#fff;border-radius:14px;padding:13px;font-weight:800;text-decoration:none;margin-top:6px}
+  .btn.marrom{background:var(--marrom)}
+  .vazio{text-align:center;padding:30px 10px;font-weight:600}
+</style>
+</head>
+<body>
+  <div class="lista" id="lista"></div>
+<script>
+var APP = 'https://script.google.com/macros/s/AKfycbwY5epVZRB2NHp1QMAP16hFfwSL_rv1D_rnBxn-CtEN27N0oX6WwEKu-9zVlLPiC0Fs/exec';
+var D = null;
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function brl(n){return Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+function dataLonga(iso){var p=String(iso||'').split('-');if(p.length!==3)return iso||'';return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'long'});}
+function wa(msg){return 'https://wa.me/'+D.config.whatsapp+'?text='+encodeURIComponent(msg);}
+function render(){
+  var l = document.getElementById('lista');
+  if (!D.cursos.length) {
+    l.innerHTML = '<div class="vazio"><div style="font-size:2.4rem">🎓</div><h3>Novas turmas em breve</h3><p style="margin:8px 0 14px">Quer ser avisada quando abrir?</p><a class="btn" style="display:inline-block;padding:13px 26px" target="_blank" rel="noopener" href="' + esc(wa('Olá, Déa! Quero ser avisada quando abrir uma nova turma de curso 🎓')) + '">Me avise no WhatsApp</a></div>';
+    return;
+  }
+  l.innerHTML = D.cursos.map(function(c){
+    var esgotado = c.restantes === 0;
+    var vagas = c.restantes == null ? '' : esgotado ? '<span class="tag">Esgotado</span>' : '<span class="tag">' + (c.restantes <= 3 ? '🔥 Últimas ' : '') + c.restantes + (c.restantes === 1 ? ' vaga' : ' vagas') + '</span>';
+    var btn;
+    if (esgotado) btn = '<a class="btn marrom" target="_blank" rel="noopener" href="' + esc(wa('Olá, Déa! Quero entrar na lista de espera do curso "' + c.nome + '" 🎓')) + '">Entrar na lista de espera</a>';
+    else if (c.link) btn = '<a class="btn" target="_blank" rel="noopener" href="' + esc(c.link) + '">Garantir minha vaga</a>';
+    else btn = '<a class="btn" target="_top" href="' + APP + '">Quero minha vaga</a>';
+    return '<div class="curso"><div class="foto"' + (c.foto ? ' style="background-image:url(\'' + esc(c.foto) + '\')">' : '>🎓') + '</div><div class="corpo">' +
+      '<h3>' + esc(c.nome) + '</h3><div class="meta">' +
+      (c.modalidade ? '<span>' + esc(c.modalidade) + '</span>' : '') +
+      (c.data ? '<span>📅 ' + esc(dataLonga(c.data)) + '</span>' : '') +
+      (c.horario ? '<span>🕑 ' + esc(c.horario) + '</span>' : '') +
+      (c.local ? '<span>📍 ' + esc(c.local) + '</span>' : '') + vagas + '</div>' +
+      (c.descricao ? '<p>' + esc(c.descricao) + '</p>' : '') +
+      '<div class="preco">' + (c.preco != null ? brl(c.preco) : 'Valor no WhatsApp') + '</div>' + btn + '</div></div>';
+  }).join('');
+}
+google.script.run.withSuccessHandler(function(d){ D = d; render(); })
+  .withFailureHandler(function(){ document.getElementById('lista').innerHTML = '<p class="vazio">Não foi possível carregar os cursos agora.</p>'; })
+  .getDados();
+</script>
+</body>
+</html>
