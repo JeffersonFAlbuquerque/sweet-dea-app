@@ -1058,7 +1058,7 @@ function configurarIntegracaoMake() {
 
 
 /* ======================= LISTA DE COMPRAS, RESUMO DIÁRIO E BACKUP ======================= */
-const PAINEL_URL = 'https://script.google.com/macros/s/AKfycby_OcvixDekYrNUCFts9Xq1xOd8Cf2R9z5c0x6MLMzie0GqhS_Q_eJcAAEe6w776NWhHw/exec?painel';
+const PAINEL_URL = 'https://script.google.com/macros/s/AKfycbzO9dZwYWDAy73Q2KE9L4VLYNZlhcRjnrXkqSQ85b0ljLwKN5aQM7DsB8XiWZahlOvc9Q/exec?painel';
 const BACKUP_PASTA = 'Sweet Déa • Backups';
 
 function cpNorm_(v) { return norm_(v).replace(/\s+/g, ' ').trim(); }
