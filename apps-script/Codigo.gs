@@ -22,6 +22,7 @@ const ABAS = {
 const STATUS_PEDIDO = ['Novo', 'Confirmado', 'Em produção', 'Pronto', 'Entregue', 'Cancelado'];
 const STATUS_INSCRICAO = ['Pré-inscrita', 'Confirmada (pago)', 'Cancelada'];
 const CACHE_KEY = 'dados_app_v1';
+const FUSO_PADRAO = 'America/Sao_Paulo';
 
 /* ============================== APP WEB ============================== */
 
@@ -30,27 +31,27 @@ function doGet(e) {
   if (e && e.parameter && e.parameter.instagram !== undefined) {
     // Só o feed do Instagram (para incorporar no Google Sites)
     return HtmlService.createHtmlOutputFromFile('Instagram')
-      .setTitle('Sweet Déa • Instagram')
+      .setTitle(marca_() + ' • Instagram')
       .addMetaTag('viewport', 'width=device-width, initial-scale=1')
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   }
   if (e && e.parameter && e.parameter.cursos !== undefined) {
     // Só os cursos (para incorporar no Google Sites)
     return HtmlService.createHtmlOutputFromFile('Cursos')
-      .setTitle('Sweet Déa • Cursos')
+      .setTitle(marca_() + ' • Cursos')
       .addMetaTag('viewport', 'width=device-width, initial-scale=1')
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   }
   if (e && e.parameter && e.parameter.cardapio !== undefined) {
     // Só o cardápio (para incorporar no Google Sites)
     return HtmlService.createHtmlOutputFromFile('Cardapio')
-      .setTitle('Sweet Déa • Bolos e doces')
+      .setTitle(marca_() + ' • Bolos e doces')
       .addMetaTag('viewport', 'width=device-width, initial-scale=1')
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   }
   return HtmlService.createTemplateFromFile('Index')
     .evaluate()
-    .setTitle('Sweet Déa • Confeitaria & Escola')
+    .setTitle(marca_() + ' • Confeitaria & Escola')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL); // permite incorporar no Google Sites
 }
@@ -101,7 +102,7 @@ function getDados() {
 
   const dados = {
     config: {
-      nome: cfg.nome || 'Sweet Déa',
+      nome: cfg.nome || 'Minha marca',
       slogan: cfg.slogan || '',
       whatsapp: soNumeros_(cfg.whatsapp),
       prazoHoras: num_(cfg.prazo_horas) || 24,
@@ -168,7 +169,7 @@ function criarPedido(p) {
   const dataBR = Utilities.formatDate(quando, tz_(), 'dd/MM/yyyy');
   const totalTxt = brl_(montado.total) + (montado.consulta ? ' + itens sob consulta' : '');
   const msg = [
-    'Olá, Sweet Déa! 🍰 Acabei de fazer o pedido *' + id + '* pelo app.',
+    'Olá, ' + marca_() + '! 🍰 Acabei de fazer o pedido *' + id + '* pelo app.',
     '',
     '*Nome:* ' + nome,
     '*Para:* ' + dataBR + ' às ' + hora + ' (' + tipoEntrega + ')',
@@ -218,7 +219,7 @@ function inscreverCurso(d) {
   CacheService.getScriptCache().remove(CACHE_KEY); // atualiza vagas restantes
 
   const msg = [
-    'Olá, Déa! 🎓 Fiz minha pré-inscrição *' + id + '* pelo app.',
+    'Olá! 🎓 Fiz minha pré-inscrição *' + id + '* pelo app.',
     '',
     '*Curso:* ' + s_(curso.nome),
     curso.data ? '*Data:* ' + dataBR_(s_(curso.data)) + (curso.horario ? ' • ' + s_(curso.horario) : '') : null,
@@ -283,14 +284,17 @@ function igDetectar_(token) {
   if (b.getResponseCode() === 200) {
     const contas = (JSON.parse(b.getContentText()).data || []).filter(function (p) { return p.instagram_business_account; })
       .map(function (p) { return p.instagram_business_account; });
-    const certa = contas.filter(function (c) { return /sweet/i.test(c.username || ''); })[0] || contas[0];
+    const alvo = s_(config_().instagram).toLowerCase();
+    const certa = contas.filter(function (c) { return s_(c.username).toLowerCase() === alvo; })[0] || contas[0];
     if (certa) return { modo: 'fb', id: certa.id, username: certa.username };
   }
-  const idConhecido = '17841400105627487';
-  const c = tenta_('https://graph.facebook.com/' + idConhecido + '?fields=id,username&access_token=' + t);
+  const idConhecido = s_(config_().id_instagram);
+  const c = idConhecido
+    ? tenta_('https://graph.facebook.com/' + idConhecido + '?fields=id,username&access_token=' + t)
+    : { getResponseCode: function () { return 0; }, getContentText: function () { return 'id_instagram não configurado na Config'; } };
   if (c.getResponseCode() === 200) {
     const d = JSON.parse(c.getContentText());
-    return { modo: 'fb', id: d.id || idConhecido, username: d.username || 'sweetdeaoficial' };
+    return { modo: 'fb', id: d.id || idConhecido, username: d.username || s_(config_().instagram) };
   }
   return { erro: a.getContentText().slice(0, 160) + '\n' + b.getContentText().slice(0, 160) + '\n' + c.getContentText().slice(0, 160) };
 }
@@ -342,8 +346,8 @@ function renovarTokenInstagram() {
     if (r.getResponseCode() !== 200) { ok = false; detalhe = r.getContentText(); }
   }
   if (!ok) {
-    avisar_(config_(), '⚠️ Sweet Déa App: reconectar o Instagram',
-      'A conexão do app com o Instagram parou de funcionar. Gere um novo token no painel da Meta e use o menu "🍰 Sweet Déa App > Conectar Instagram" na planilha.\n\n' + detalhe);
+    avisar_(config_(), '⚠️ ' + marca_() + ': reconectar o Instagram',
+      'A conexão do app com o Instagram parou de funcionar. Gere um novo token no painel da Meta e use o menu "Gerenciar app > Conectar Instagram" na planilha.\n\n' + detalhe);
   }
 }
 
@@ -407,13 +411,14 @@ function montarItens_(itens) {
 /* ============================ PLANILHA / MENU ============================ */
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('🍰 Sweet Déa App')
+  SpreadsheetApp.getUi().createMenu('Gerenciar app')
     .addItem('1) Configurar planilha (primeira vez)', 'setup')
     .addItem('Atualizar o app agora', 'limparCache')
     .addItem('Encomendas dos próximos 3 dias', 'agendaProximosDias')
     .addSeparator()
     .addItem('Conectar Instagram', 'configurarInstagram')
-    .addItem('Quem pode entrar no painel', 'configurarPainel')
+    .addItem('Acesso do cliente ao painel', 'configurarPainel')
+    .addItem('Atualizar Config (migração)', 'migrarConfig')
     .addToUi();
 }
 
@@ -424,7 +429,7 @@ function onEdit() {
 
 function limparCache() {
   CacheService.getScriptCache().remove(CACHE_KEY);
-  SpreadsheetApp.getActive().toast('Pronto! O app já mostra as informações novas.', 'Sweet Déa', 4);
+  SpreadsheetApp.getActive().toast('Pronto! O app já mostra as informações novas.', marca_(), 4);
 }
 
 /** Mostra num pop-up o que precisa ser produzido nos próximos 3 dias. */
@@ -451,27 +456,36 @@ function agendaProximosDias() {
 function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   PropertiesService.getScriptProperties().setProperty('SS_ID', ss.getId());
-  ss.setSpreadsheetTimeZone('America/Fortaleza');
+  PropertiesService.getScriptProperties().setProperty('PAINEL_OWNER', s_(Session.getEffectiveUser().getEmail()).toLowerCase());
+  ss.setSpreadsheetTimeZone(FUSO_PADRAO);
 
   criarAba_(ss, ABAS.CONFIG, ['chave', 'valor', 'para que serve'], [
-    ['nome', 'Sweet Déa', 'Nome da marca'],
-    ['slogan', 'A confeitaria que virou escola', 'Frase da tela inicial'],
-    ['whatsapp', '5584994123360', 'Só números: 55 + DDD + número'],
+    ['nome', 'Minha marca', 'Nome da marca (aparece no topo e nas mensagens)'],
+    ['slogan', '', 'Frase da tela inicial'],
+    ['whatsapp', '', 'Só números: 55 + DDD + número'],
     ['email_aviso', Session.getEffectiveUser().getEmail(), 'Quem recebe aviso de pedido/inscrição (separe vários por vírgula)'],
     ['prazo_horas', 24, 'Antecedência mínima das encomendas, em horas'],
-    ['instagram', 'sweetdeaoficial', 'Sem @'],
-    ['cidade', 'RN', 'Ex.: Natal, RN'],
+    ['instagram', '', 'Usuário do Instagram, sem @ (obrigatório para o app)'],
+    ['cidade', '', 'Ex.: Natal, RN'],
     ['endereco_retirada', '', 'Aparece para quem escolhe "Retirada"'],
     ['horario', '', 'Ex.: Ter a Sáb, 9h às 18h'],
     ['taxa_entrega', '', 'Valor ou texto (ex.: "a partir de R$ 10"). Vazio = "a combinar"'],
     ['formas_pagamento', 'Pix, Cartão, Dinheiro', 'Separadas por vírgula'],
     ['logo_url', '', 'Link da imagem do logo (pode ser link de compartilhamento do Google Drive)'],
     ['capa_url', '', 'Foto grande da tela inicial (link do Drive ou da web)'],
-    ['aviso', '', 'Recado no topo do app (ex.: "Agenda de dezembro aberta!"). Vazio = sem recado']
+    ['aviso', '', 'Recado no topo do app (ex.: "Agenda de dezembro aberta!"). Vazio = sem recado'],
+    ['fuso', FUSO_PADRAO, 'Fuso horário (ex.: America/Sao_Paulo, America/Fortaleza)'],
+    ['cor_primaria', '#F25160', 'Cor principal (botões e destaques)'],
+    ['cor_secundaria', '#674C32', 'Cor de textos e detalhes'],
+    ['cor_fundo', '#F6F1EA', 'Cor de fundo das telas'],
+    ['cor_texto', '#674C32', 'Cor do texto principal'],
+    ['id_instagram', '', 'ID numérico da conta do Instagram (preenchido na conexão)'],
+    ['pasta_referencias_id', '', 'ID da pasta do Drive onde ficam as referências enviadas pelo site'],
+    ['email_cliente', '', 'E-mail Google do cliente com acesso ao painel (acesso único)']
   ], [140, 300, 460]);
 
   criarAba_(ss, ABAS.CARDAPIO, ['ativo', 'categoria', 'nome', 'descricao', 'preco', 'unidade', 'foto_url', 'destaque'], [
-    ['SIM', 'Bolos de festa', 'Bolo de festa decorado', 'Texturizado, com flores naturais ou pintado à mão. Tamanho, sabor e decoração combinados com a Déa.', '', '', '', 'SIM'],
+    ['SIM', 'Bolos de festa', 'Bolo de festa decorado', 'Texturizado, com flores naturais ou pintado à mão. Tamanho, sabor e decoração combinados com a equipe.', '', '', '', 'SIM'],
     ['SIM', 'Bolos do dia a dia', 'Bolo caseiro do dia', 'Aquele bolo fofinho para o café da tarde.', '', 'unidade', '', ''],
     ['SIM', 'Monte você mesmo', 'Carrinho "Monte seu bolo"', 'Carrinho para festas e eventos: cada convidado monta o próprio bolo.', '', '', '', 'SIM'],
     ['SIM', 'Docinhos', 'Suspiros', '', '', '', '', ''],
@@ -536,7 +550,7 @@ function setup() {
 
   CacheService.getScriptCache().remove(CACHE_KEY);
   const aviso = 'Planilha pronta! 🎉 Agora preencha os preços no Cardapio e no MonteSeuBolo, ajuste a aba Config e publique o app.';
-  try { SpreadsheetApp.getUi().alert(aviso); } catch (e) { ss.toast(aviso, 'Sweet Déa', 8); console.log(aviso); }
+  try { SpreadsheetApp.getUi().alert(aviso); } catch (e) { ss.toast(aviso, marca_(), 8); console.log(aviso); }
 }
 
 /* ============================== PAINEL DA DÉA ============================== */
@@ -552,8 +566,13 @@ const PNL_ABAS = { cardapio: ABAS.CARDAPIO, bolo: ABAS.BOLO, cursos: ABAS.CURSOS
 function emailAtivo_() {
   try { return s_(Session.getActiveUser().getEmail()).toLowerCase(); } catch (e) { return ''; }
 }
+/** Dono do app (você): sempre administrador, guardado fora da planilha para o cliente não conseguir remover. */
+function donoPainel_() { return s_(PropertiesService.getScriptProperties().getProperty('PAINEL_OWNER')).toLowerCase(); }
+
+/** Administradores: o dono + o acesso único do cliente (aba Config > email_cliente). */
 function adminsPainel_() {
-  return s_(PropertiesService.getScriptProperties().getProperty('PAINEL_EMAILS')).toLowerCase().split(/[,;\s]+/).filter(String);
+  const cliente = s_(config_().email_cliente).toLowerCase();
+  return [donoPainel_(), cliente].filter(function (e) { return !!e; });
 }
 function ehAdmin_(email) { return !!email && adminsPainel_().indexOf(email) >= 0; }
 function exigirAdmin_() { if (!ehAdmin_(emailAtivo_())) throw new Error('Acesso negado.'); }
@@ -562,34 +581,76 @@ function painelPagina_() {
   const email = emailAtivo_();
   if (!ehAdmin_(email)) {
     const msg = email
-      ? 'A conta <b>' + esc_(email) + '</b> não tem acesso ao painel.<br>Entre com a conta autorizada pela Sweet Déa.'
-      : 'Esta área é restrita à equipe da Sweet Déa.';
+      ? 'A conta <b>' + esc_(email) + '</b> não tem acesso ao painel.<br>Entre com a conta autorizada pela ' + esc_(marca_()) + '.'
+      : 'Esta área é restrita à equipe de ' + esc_(marca_()) + '.';
     return HtmlService.createHtmlOutput(
       '<div style="font-family:Arial,sans-serif;max-width:420px;margin:14vh auto;padding:28px;text-align:center;color:#674C32;background:#F6F1EA;border-radius:18px">' +
       '<div style="font-size:42px">🔒</div><h2 style="margin:8px 0">Área restrita</h2><p>' + msg + '</p></div>')
-      .setTitle('Sweet Déa • Painel').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+      .setTitle(marca_() + ' • Painel').addMetaTag('viewport', 'width=device-width, initial-scale=1');
   }
   const t = HtmlService.createTemplateFromFile('Painel');
   t.email = email;
   t.urlApp = ScriptApp.getService().getUrl();
-  return t.evaluate().setTitle('Sweet Déa • Painel').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  return t.evaluate().setTitle(marca_() + ' • Painel').addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
-/** Menu da planilha: define quem pode abrir o painel. */
+/** Menu da planilha: define o acesso único do cliente ao painel. O seu acesso não muda. */
 function configurarPainel() {
   const ui = SpreadsheetApp.getUi();
-  const atual = adminsPainel_();
-  const r = ui.prompt('Quem pode entrar no painel?',
-    'E-mails do Google, separados por vírgula.\nHoje têm acesso: ' + (atual.join(', ') || '(ninguém)'), ui.ButtonSet.OK_CANCEL);
+  const atual = s_(config_().email_cliente) || '(ninguém)';
+  const r = ui.prompt('Acesso do cliente ao painel',
+    'Digite o e-mail Google do cliente (acesso único).\nAtual: ' + atual + '\n\nO seu acesso de administrador continua sempre ativo.', ui.ButtonSet.OK_CANCEL);
   if (r.getSelectedButton() !== ui.Button.OK) return;
-  const lista = r.getResponseText().toLowerCase().split(/[,;\s]+/).filter(function (x) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x); });
-  if (!lista.length) { ui.alert('Nenhum e-mail válido. Nada foi alterado.'); return; }
-  const eu = s_(Session.getEffectiveUser().getEmail()).toLowerCase();
-  if (eu && lista.indexOf(eu) < 0) lista.push(eu);
-  PropertiesService.getScriptProperties().setProperty('PAINEL_EMAILS', lista.join(','));
-  ui.alert('Pronto! Podem entrar no painel:\n\n' + lista.join('\n'));
+  const email = s_(r.getResponseText()).toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { ui.alert('E-mail inválido. Nada foi alterado.'); return; }
+  if (email === donoPainel_()) { ui.alert('Esse e-mail já é o administrador. Use o e-mail do cliente.'); return; }
+  cfgSet_('email_cliente', email);
+  ui.alert('Pronto! Acesso do cliente: ' + email + '\nSeu acesso de administrador continua ativo.');
 }
 
+/** Grava (ou cria) uma chave na aba Config. */
+function cfgSet_(chave, valor) {
+  const sh = ss_().getSheetByName(ABAS.CONFIG);
+  const n = sh.getLastRow();
+  const chaves = n > 1 ? sh.getRange(2, 1, n - 1, 1).getValues() : [];
+  for (let i = 0; i < chaves.length; i++) {
+    if (norm_(chaves[i][0]) === norm_(chave)) { sh.getRange(i + 2, 2).setValue(valor); return; }
+  }
+  sh.appendRow([chave, valor, '']);
+  _marcaCache = null; _fusoCache = null;
+}
+
+/**
+ * Migração de planilhas já existentes: acrescenta as chaves novas na Config (sem apagar nada),
+ * define o dono do painel e, se ainda não houver, move o e-mail autorizado antigo para email_cliente.
+ * Rode uma vez pelo editor do Apps Script ou pelo menu.
+ */
+function migrarConfig() {
+  const sh = ss_().getSheetByName(ABAS.CONFIG);
+  const existentes = {};
+  const n = sh.getLastRow();
+  if (n > 1) sh.getRange(2, 1, n - 1, 1).getValues().forEach(function (l) { existentes[norm_(l[0])] = true; });
+  const novas = [
+    ['fuso', FUSO_PADRAO, 'Fuso horário'],
+    ['cor_primaria', '#F25160', 'Cor principal'],
+    ['cor_secundaria', '#674C32', 'Cor de textos e detalhes'],
+    ['cor_fundo', '#F6F1EA', 'Cor de fundo'],
+    ['cor_texto', '#674C32', 'Cor do texto principal'],
+    ['id_instagram', '', 'ID numérico da conta do Instagram'],
+    ['pasta_referencias_id', '', 'ID da pasta de referências no Drive'],
+    ['email_cliente', '', 'E-mail Google do cliente (acesso único ao painel)']
+  ].filter(function (l) { return !existentes[norm_(l[0])]; });
+  novas.forEach(function (l) { sh.appendRow(l); });
+
+  const props = PropertiesService.getScriptProperties();
+  if (!donoPainel_()) props.setProperty('PAINEL_OWNER', s_(Session.getEffectiveUser().getEmail()).toLowerCase());
+  if (!s_(config_().email_cliente)) {
+    const antigos = s_(props.getProperty('PAINEL_EMAILS')).toLowerCase().split(/[,;\s]+/).filter(function (e) { return e && e !== donoPainel_(); });
+    if (antigos.length) cfgSet_('email_cliente', antigos[0]);
+  }
+  _marcaCache = null; _fusoCache = null;
+  return 'Config atualizada: ' + novas.length + ' chave(s) acrescentada(s).';
+}
 /* ---- leitura ---- */
 
 function fmt_(h, x) {
@@ -745,7 +806,37 @@ function ss_() {
   return id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
 }
 
-function tz_() { return Session.getScriptTimeZone() || 'America/Fortaleza'; }
+let _fusoCache = null;
+let _marcaCache = null;
+
+/** Fuso do cliente (aba Config > fuso). Lê direto da planilha para não entrar em loop com config_(). */
+function tz_() {
+  if (_fusoCache) return _fusoCache;
+  let f = '';
+  try {
+    const sh = ss_().getSheetByName(ABAS.CONFIG);
+    const n = sh ? sh.getLastRow() : 0;
+    if (n > 1) sh.getRange(2, 1, n - 1, 2).getValues().forEach(function (l) { if (norm_(l[0]) === 'fuso') f = s_(l[1]); });
+  } catch (e) { /* usa o padrão */ }
+  _fusoCache = f || FUSO_PADRAO;
+  return _fusoCache;
+}
+
+/** Nome da marca do cliente (aba Config > nome). */
+function marca_() {
+  if (!_marcaCache) _marcaCache = s_(config_().nome) || 'Minha marca';
+  return _marcaCache;
+}
+
+/** Endereço do painel deste app (o próprio endereço publicado + ?painel). */
+function painelUrl_() { return ScriptApp.getService().getUrl() + '?painel'; }
+
+/** Pasta de referências do cliente (aba Config > pasta_referencias_id). */
+function pastaReferencias_() {
+  const id = s_(config_().pasta_referencias_id);
+  if (!id) throw new Error('Configure a pasta de referências (pasta_referencias_id) na aba Config.');
+  return id;
+}
 
 /** Lê uma aba como lista de objetos {cabecalho: valor}. Datas viram texto (exceto se manterDatas). */
 function tabela_(nome, manterDatas) {
@@ -945,7 +1036,7 @@ function doPost(e) {
   const token = PropertiesService.getScriptProperties().getProperty('MAKE_TOKEN');
   if (!token || d.token !== token) return saida({ ok: false, erro: 'token inválido' });
   try {
-    if (d.acao === 'ping') return saida({ ok: true, msg: 'Sweet Déa conectada' });
+    if (d.acao === 'ping') return saida({ ok: true, msg: marca_() + ' conectada' });
     if (d.acao === 'pagamento') return saida(mkPagamento_(d));
     return saida({ ok: false, erro: 'ação desconhecida' });
   } catch (err) {
@@ -1023,7 +1114,7 @@ function pnl_linkPagamento(l, valor) {
     valor_centavos: Math.round(valor * 100),
     cliente: mkUmaLinha_(pega('nome'), 80),
     whatsapp: soNumeros_(pega('whatsapp')),
-    descricao: ('Encomenda ' + id + ' • Sweet Déa').slice(0, 60),
+    descricao: ('Encomenda ' + id + ' • ' + marca_()).slice(0, 60),
     itens: mkUmaLinha_(pega('itens'), 200)
   };
   const r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', payload: JSON.stringify(corpo), muteHttpExceptions: true });
@@ -1058,8 +1149,6 @@ function configurarIntegracaoMake() {
 
 
 /* ======================= LISTA DE COMPRAS, RESUMO DIÁRIO E BACKUP ======================= */
-const PAINEL_URL = 'https://script.google.com/macros/s/AKfycbzO9dZwYWDAy73Q2KE9L4VLYNZlhcRjnrXkqSQ85b0ljLwKN5aQM7DsB8XiWZahlOvc9Q/exec?painel';
-const BACKUP_PASTA = 'Sweet Déa • Backups';
 
 function cpNorm_(v) { return norm_(v).replace(/\s+/g, ' ').trim(); }
 function cpIso_(d) { return Utilities.formatDate(d, tz_(), 'yyyy-MM-dd'); }
@@ -1186,7 +1275,7 @@ function enviarResumoDiario_(destino) {
   const faltam = cp.insumos.filter(function (i) { return i.falta > 0; });
   const fmt = function (n) { return Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 1 }); };
   let html = '<div style="font-family:Arial,sans-serif;color:#674C32;max-width:620px">' +
-    '<h2 style="color:#F25160;margin-bottom:4px">' + saudacao + ', Déa! 🍰</h2>' +
+    '<h2 style="color:#F25160;margin-bottom:4px">' + saudacao + ', equipe! 🍰</h2>' +
     '<p style="margin-top:0">Resumo de ' + Utilities.formatDate(new Date(), tz_(), "dd/MM/yyyy 'às' HH'h'mm") + '.</p>' +
     '<h3>Entregas de hoje (' + deHoje.length + ')</h3>' + lista(deHoje) +
     '<h3>Entregas de amanhã (' + deAmanha.length + ')</h3>' + lista(deAmanha) +
@@ -1201,14 +1290,14 @@ function enviarResumoDiario_(destino) {
       return '<li><b>' + esc_(a.insumo) + '</b> (' + esc_(a.marca) + '): ' + esc_(a.status) + (a.validade ? ' • validade ' + esc_(a.validade) : '') + '</li>';
     }).join('') + '</ul>';
   }
-  html += '<p style="margin-top:22px"><a href="' + PAINEL_URL + '" style="background:#F25160;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:bold">Abrir o painel</a></p></div>';
-  MailApp.sendEmail({ to: para, subject: 'Sweet Déa • Resumo das ' + Utilities.formatDate(new Date(), tz_(), "HH'h' 'de' dd/MM") + ' (' + deHoje.length + ' entrega' + (deHoje.length === 1 ? '' : 's') + ' hoje)', htmlBody: html, name: 'Sweet Déa App' });
+  html += '<p style="margin-top:22px"><a href="' + painelUrl_() + '" style="background:#F25160;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:bold">Abrir o painel</a></p></div>';
+  MailApp.sendEmail({ to: para, subject: marca_() + ' • Resumo das ' + Utilities.formatDate(new Date(), tz_(), "HH'h' 'de' dd/MM") + ' (' + deHoje.length + ' entrega' + (deHoje.length === 1 ? '' : 's') + ' hoje)', htmlBody: html, name: 'Sweet Déa App' });
 }
 
 /** Gatilho diário (22h): copia as duas planilhas para a pasta de backups e guarda os últimos 14 dias. */
 function backupSemanal() {
-  const it = DriveApp.getFoldersByName(BACKUP_PASTA);
-  const pasta = it.hasNext() ? it.next() : DriveApp.createFolder(BACKUP_PASTA);
+  const it = DriveApp.getFoldersByName((marca_() + ' • Backups'));
+  const pasta = it.hasNext() ? it.next() : DriveApp.createFolder((marca_() + ' • Backups'));
   const quando = Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd');
   [ss_().getId(), ESTOQUE_SS_ID].forEach(function (id) {
     const f = DriveApp.getFileById(id);
@@ -1233,12 +1322,12 @@ function configurarRotinas() {
     if (['enviarResumoDiario', 'backupSemanal'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t);
   });
   [8, 12, 18].forEach(function (h) {
-    ScriptApp.newTrigger('enviarResumoDiario').timeBased().everyDays(1).atHour(h).nearMinute(0).inTimezone('America/Fortaleza').create();
+    ScriptApp.newTrigger('enviarResumoDiario').timeBased().everyDays(1).atHour(h).nearMinute(0).inTimezone(tz_()).create();
   });
-  ScriptApp.newTrigger('backupSemanal').timeBased().everyDays(1).atHour(22).nearMinute(0).inTimezone('America/Fortaleza').create();
+  ScriptApp.newTrigger('backupSemanal').timeBased().everyDays(1).atHour(22).nearMinute(0).inTimezone(tz_()).create();
   backupSemanal();
   enviarResumoDiario_(Session.getEffectiveUser().getEmail());
-  Logger.log('Pronto: resumo de segunda a sábado às 8h, 12h e 18h para ' + (config_().email_aviso || '(email_aviso vazio na Config)') + ' e backup todos os dias às 22h na pasta "' + BACKUP_PASTA + '".');
+  Logger.log('Pronto: resumo de segunda a sábado às 8h, 12h e 18h para ' + (config_().email_aviso || '(email_aviso vazio na Config)') + ' e backup todos os dias às 22h na pasta "' + (marca_() + ' • Backups') + '".');
 }
 
 
@@ -1278,7 +1367,6 @@ function pnl_extrato(id) {
 
 
 /* ======================= FOTO DE REFERÊNCIA DO BOLO ======================= */
-const REF_PASTA_ID = '1ppGRCPTaY0C8ezjMA2MbK4l39NIwo9uL'; // Drive: "Sweet Déa • Referências dos pedidos"
 /** Site: recebe a imagem de referência (PNG/JPG em base64), salva no Drive e devolve o link. */
 function enviarReferencia(dataUrl, nome) {
   const m = String(dataUrl || '').match(/^data:image\/(png|jpeg);base64,([A-Za-z0-9+/=]+)$/);
@@ -1293,7 +1381,7 @@ function enviarReferencia(dataUrl, nome) {
   if (n >= 40) throw new Error('Muitos envios agora. Tente de novo em alguns minutos.');
   cache.put('ref_envios', String(n + 1), 600);
   const arq = 'referencia-' + Utilities.formatDate(new Date(), tz_(), 'yyyyMMdd-HHmmss') + '-' + Utilities.getUuid().slice(0, 6) + (png ? '.png' : '.jpg');
-  const f = DriveApp.getFolderById(REF_PASTA_ID).createFile(Utilities.newBlob(bytes, png ? 'image/png' : 'image/jpeg', arq));
+  const f = DriveApp.getFolderById(pastaReferencias_()).createFile(Utilities.newBlob(bytes, png ? 'image/png' : 'image/jpeg', arq));
   f.setDescription('Enviada pelo site. Nome original: ' + s_(nome).slice(0, 120));
   return { url: 'https://drive.google.com/file/d/' + f.getId() + '/view' };
 }
