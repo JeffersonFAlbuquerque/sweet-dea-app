@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;700&family=Nunito:wght@400;600;700;800&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{--coral:#F25160;--marrom:#674C32;--bege:#D8D0C5;--creme:#F6F1EA;--rosa:#F9D8D6;--salvia:#9CAF88;--dourado:#C9A96E;--sombra:0 4px 16px rgba(103,76,50,.10)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--creme);color:var(--marrom);font-family:Nunito,Arial,sans-serif;font-size:15px}
+  h1,h2,h3{font-family:'League Spartan',Arial,sans-serif;text-transform:uppercase;letter-spacing:.5px;line-height:1.1}
+  .afetivo{font-family:'Dancing Script',cursive;color:var(--coral);text-transform:none;letter-spacing:0}
+  button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+  button{cursor:pointer;border:0}
+
+  .topo{background:#fff;border-bottom:1px solid var(--bege);position:sticky;top:0;z-index:30}
+  .topo-in{max-width:1040px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .marca{font-family:'League Spartan';font-weight:700;font-size:1.3rem;text-transform:uppercase}
+  .quem{margin-left:auto;font-size:.82rem;opacity:.85;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .quem a,.quem button{color:var(--coral);font-weight:800;text-decoration:none;background:none;font-size:.82rem}
+  nav{max-width:1040px;margin:0 auto;display:flex;gap:6px;padding:0 14px 10px;overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:0 0 auto;background:var(--creme);border-radius:99px;padding:8px 14px;font-weight:800;font-size:.88rem;position:relative;white-space:nowrap}
+  nav button.on{background:var(--coral);color:#fff}
+  nav .n{background:var(--coral);color:#fff;border-radius:99px;font-size:.7rem;padding:1px 6px;margin-left:6px}
+  nav button.on .n{background:#fff;color:var(--coral)}
+
+  main{max-width:1040px;margin:0 auto;padding:18px 18px 80px}
+  h2{font-size:1.5rem;margin-bottom:4px}
+  .sub{opacity:.8;margin-bottom:14px}
+  .vazio{background:#fff;border-radius:16px;padding:30px;text-align:center;opacity:.85}
+  .carregando{padding:60px 0;text-align:center;opacity:.7;font-weight:700}
+
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 22px}
+  .tile{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:var(--sombra);cursor:pointer;border:2px solid transparent}
+  .tile:hover{border-color:var(--rosa)}
+  .tile b{display:block;font-family:'League Spartan';font-size:2rem;color:var(--coral);line-height:1}
+  .tile span{font-size:.82rem;font-weight:700;opacity:.8}
+  .tile.d b{color:var(--marrom)}
+
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+  .chips button{background:#fff;border:2px solid var(--bege);border-radius:99px;padding:6px 13px;font-weight:800;font-size:.84rem}
+  .chips button.on{border-color:var(--coral);background:var(--rosa)}
+  .barra{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+  .btn{background:var(--coral);color:#fff;font-weight:800;border-radius:12px;padding:10px 16px}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn.sec{background:#fff;color:var(--coral);border:2px solid var(--coral)}
+  .btn.wa{background:#25D366;display:inline-block;text-decoration:none;font-size:.85rem;padding:8px 12px}
+
+  .card{background:#fff;border-radius:16px;box-shadow:var(--sombra);padding:14px 16px;margin-bottom:12px;display:flex;gap:14px}
+  .data{flex:0 0 64px;text-align:center;border-radius:12px;background:var(--creme);padding:8px 4px;align-self:flex-start}
+  .data small{display:block;font-weight:800;text-transform:uppercase;font-size:.7rem;opacity:.8}
+  .data b{display:block;font-family:'League Spartan';font-size:1.35rem;line-height:1.1}
+  .data i{display:block;font-style:normal;font-size:.78rem;font-weight:700}
+  .data.hoje{background:var(--coral);color:#fff}
+  .data.amanha{background:var(--rosa)}
+  .corpo{flex:1;min-width:0}
+  .corpo h3{font-size:1.05rem;margin-bottom:2px}
+  .corpo h3 small{font-family:Nunito;text-transform:none;opacity:.6;font-weight:700;font-size:.78rem;margin-left:6px}
+  .meta{font-size:.84rem;opacity:.85;margin-bottom:6px}
+  .itens{white-space:pre-wrap;background:var(--creme);border-radius:10px;padding:8px 10px;font-size:.88rem;margin:6px 0}
+  .obs{font-size:.84rem;margin:4px 0}.obs b{opacity:.7}
+  .alerta{display:inline-block;background:#FFF1C9;border-radius:8px;padding:2px 8px;font-size:.78rem;font-weight:800;margin-bottom:4px}
+  .acoes{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  select,input[type=text],input[type=date],input[type=number],textarea{border:2px solid var(--bege);border-radius:10px;padding:7px 10px;background:#fff;width:100%}
+  select.st{width:auto;font-weight:800}
+  select.st.s-Novo{background:var(--rosa);border-color:var(--coral)}
+  select.st.s-Confirmado,select.st[class*="s-Confirmada"]{background:#FBEFD2;border-color:var(--dourado)}
+  select.st[class*="Em"]{background:#EAF0E2;border-color:var(--salvia)}
+  select.st.s-Pronto{background:#DDEBD0;border-color:var(--salvia)}
+  select.st.s-Entregue{background:#eee;border-color:#ccc}
+  select.st.s-Cancelado,select.st.s-Cancelada{background:#eee;border-color:#ccc;text-decoration:line-through}
+  .valor{display:flex;align-items:center;gap:6px;font-weight:800}
+  .valor input{width:110px}
+  textarea{resize:vertical;min-height:64px}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--coral)}
+
+  .grupo{margin:18px 0 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .grupo h3{font-size:1.1rem}
+  .vagas{font-size:.82rem;font-weight:800;background:var(--rosa);border-radius:99px;padding:3px 10px}
+  .vagas.cheio{background:var(--coral);color:#fff}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+  .ed{background:#fff;border-radius:16px;box-shadow:var(--sombra);padding:14px 16px;display:block;margin:0;border:2px solid transparent}
+  .ed.sujo{border-color:var(--dourado)}
+  .ed.off{opacity:.6}
+  .ed .cab{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .ed .cab h3{flex:1;font-size:1rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .campo{margin-bottom:9px}
+  .campo label{display:block;font-size:.76rem;font-weight:800;opacity:.75;margin-bottom:3px}
+  .campo .dica{font-size:.74rem;opacity:.65;margin-top:2px}
+  .foto-lin{display:flex;gap:8px;align-items:center}
+  .foto-lin img{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--rosa);flex:0 0 44px}
+  .campo label.chk,.chk{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;opacity:1;margin:0}
+  .chk input{width:18px;height:18px;accent-color:var(--coral)}
+  .sw{display:flex;align-items:center;gap:6px;font-size:.78rem;font-weight:800}
+  .sw input{width:36px;height:20px;accent-color:var(--salvia)}
+  .rod{display:flex;align-items:center;gap:10px;margin-top:6px}
+  .rod .est{font-size:.78rem;font-weight:700;opacity:.7}
+  .cfg{display:grid;grid-template-columns:1fr;gap:10px;max-width:640px}
+  .passos{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:var(--sombra);margin-bottom:14px;line-height:1.5}
+  .passos ol{margin:6px 0 0 20px}
+  .ok{color:#3c7a3c;font-weight:800}.nok{color:var(--coral);font-weight:800}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--marrom);color:#fff;padding:11px 18px;border-radius:99px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:60;max-width:90vw;text-align:center}
+  #toast.on{opacity:1}#toast.erro{background:var(--coral)}
+  @media(max-width:560px){.card{flex-direction:column;gap:8px}.data{flex:none;display:flex;gap:8px;align-items:baseline;justify-content:center;padding:6px 10px}.data small,.data b,.data i{display:inline}.quem{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="topo">
+  <div class="topo-in">
+    <div class="marca">Sweet Déa <span class="afetivo">painel da Déa</span></div>
+    <div class="quem"><span><?= email ?></span><a href="<?= urlApp ?>" target="_top">ver o app</a><button id="atualizar">↻ atualizar</button></div>
+  </div>
+  <nav id="nav"></nav>
+</div>
+<main id="main"><div class="carregando">Carregando o painel…</div></main>
+<div id="toast"></div>
+
+<script>
+const NAV=[['resumo','🏠 Início'],['pedidos','🎂 Pedidos'],['cardapio','🍰 Cardápio'],['estoque','📦 Estoque'],['clientes','👥 Clientes'],['cursos','📅 Cursos'],['config','⚙️ Ajustes']];
+const SUB={cardapio:[['cardapio','Produtos'],['bolo','Bolo de festa']],estoque:[['estoque','Estoque'],['compras','Lista de compras'],['receitas','Receitas'],['precos','Preços']],config:[['config','Configurações'],['insta','Instagram']]};
+const grupo=a=>{for(const g in SUB)if(SUB[g].some(s=>s[0]===a))return g;return a};
+const ESPEC={
+ cardapio:{t:'Cardápio',sub:'Produtos que aparecem no app. Desligue "No app" para esconder sem apagar.',novo:'+ Novo produto',nome:v=>v.nome,
+  campos:[['categoria','Categoria','text'],['nome','Nome','text'],['descricao','Descrição','area'],['preco','Preço (R$) — vazio = "valor sob consulta"','num'],['unidade','Unidade (ex.: por unidade, kg)','text'],['foto_url','Foto (link do Google Drive)','foto'],['destaque','Destaque na tela inicial','chk']]},
+ bolo:{t:'Bolo de festa',sub:'Tamanhos, sabores, decorações e topos do bolo de festa (tela "Montar meu bolo" do site). O valor adicional soma ao pedido.',novo:'+ Nova opção',nome:v=>(v.tipo?v.tipo+': ':'')+v.opcao,
+  campos:[['tipo','Tipo','sel',['Tamanho','Sabor','Decoração','Topo']],['opcao','Opção','text'],['preco_adicional','Valor adicional (R$)','num']]},
+ cursos:{t:'Cursos',sub:'Turmas abertas. As vagas restantes são calculadas pelas inscrições (as canceladas liberam vaga).',novo:'+ Nova turma',nome:v=>v.nome,
+  campos:[['nome','Nome do curso','text'],['modalidade','Modalidade (presencial / online)','text'],['data','Data de início','date'],['horario','Horário','text'],['local','Local','text'],['vagas','Vagas — vazio = sem limite','num'],['preco','Preço (R$)','num'],['descricao','Descrição','area'],['foto_url','Foto (link do Google Drive)','foto'],['grupo_link','Link do grupo do WhatsApp (só para participantes)','text']]}
+};
+const CFG={nome:'Nome da marca',slogan:'Frase da tela inicial',whatsapp:'WhatsApp (só números: 55 + DDD + número)',email_aviso:'E-mails que recebem aviso de pedido (separe por vírgula)',prazo_horas:'Antecedência mínima das encomendas (horas)',instagram:'Instagram (sem @)',cidade:'Cidade',endereco_retirada:'Endereço de retirada',horario:'Horário de atendimento',taxa_entrega:'Taxa de entrega',formas_pagamento:'Formas de pagamento (separe por vírgula)',logo_url:'Logo (link da imagem)',capa_url:'Foto de capa da tela inicial (link)',aviso:'Recado no topo do app (vazio = sem recado)'};
+const S={d:null,aba:'resumo',filtro:'fazer',cursoF:'',ed:{}};
+
+function h(tag,a,...kids){const e=document.createElement(tag);for(const k in(a||{})){const v=a[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}kids.flat().forEach(c=>{if(c==null||c===false)return;e.append(c.nodeType?c:document.createTextNode(c))});return e}
+function run(fn,args,ok,fail){const r=google.script.run.withSuccessHandler(ok||(()=>{})).withFailureHandler(e=>{(fail||(()=>{}))(e);toast((e&&e.message||'Erro').replace(/^Error:\s*/,''),true)});r[fn].apply(r,args||[])}
+let tt;function toast(m,erro){const t=document.getElementById('toast');t.textContent=m;t.className='on'+(erro?' erro':'');clearTimeout(tt);tt=setTimeout(()=>t.className='',erro?4500:2200)}
+const brl=n=>'R$ '+Number(n||0).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const num=v=>{if(v===''||v==null)return null;const n=Number(String(v).replace(/[^\d,.-]/g,'').replace(',','.'));return isNaN(n)?null:n};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const hoje=()=>iso(new Date());const addDias=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const br=i=>{const p=String(i||'').split('-');return p.length===3?p[2]+'/'+p[1]:i};
+const DIAS=['dom','seg','ter','qua','qui','sex','sáb'];
+const dow=i=>{const p=String(i).split('-');return p.length===3?DIAS[new Date(+p[0],+p[1]-1,+p[2]).getDay()]:''};
+const waLink=(n,m)=>{let d=String(n||'').replace(/\D/g,'');if(d.length<=11)d='55'+d;return'https://wa.me/'+d+'?text='+encodeURIComponent(m)};
+const imgUrl=u=>{u=String(u||'').trim();if(!u)return'';const m=u.match(/\/d\/([\w-]{20,})/)||u.match(/[?&]id=([\w-]{20,})/);if(/drive\.google\.com|docs\.google\.com/.test(u)&&m)return'https://lh3.googleusercontent.com/d/'+m[1];return/^https:\/\//.test(u)?u:''};
+const ativoPed=p=>p.status!=='Entregue'&&p.status!=='Cancelado';
+const chaveData=p=>(p.data_entrega||'9999')+' '+(p.horario||'');
+
+function carregar(cb){run('pnl_painel',[],d=>{S.d=d;nav();if(cb)cb();else render()},()=>{document.getElementById('main').replaceChildren(h('div',{class:'vazio'},'Não consegui carregar. Confira se você entrou com a conta autorizada e tente atualizar.'))})}
+function nav(){const n=document.getElementById('nav');const novos=S.d.pedidos.filter(p=>p.status==='Novo').length;const g=grupo(S.aba);n.replaceChildren(...NAV.map(([k,t])=>h('button',{class:g===k?'on':'',onclick:()=>{S.aba=k;nav();render()}},t,k==='pedidos'&&novos?h('span',{class:'n'},novos):null)))}
+function render(){const m=document.getElementById('main');m.replaceChildren();window.scrollTo(0,0);const sub=SUB[grupo(S.aba)];if(sub)m.append(h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px'},sub.map(([k,t])=>h('button',{style:'border:1.5px solid '+(S.aba===k?'#5a3d2b':'#e7d8cc')+';background:'+(S.aba===k?'#5a3d2b':'#fff')+';color:'+(S.aba===k?'#fff':'#5a3d2b')+';border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer',onclick:()=>{S.aba=k;render()}},t))));({resumo:vResumo,pedidos:vPedidos,inscricoes:vInscricoes,config:vConfig,insta:vInsta,estoque:vEstoque,compras:vCompras,receitas:vReceitas,precos:vPrecos,clientes:vClientes}[S.aba]||vEditor)(m)}
+
+/* ---------- Resumo ---------- */
+function vResumo(m){
+ const P=S.d.pedidos,ho=hoje(),sem=addDias(7),at=P.filter(ativoPed);
+ const tiles=[['Novos pedidos',P.filter(p=>p.status==='Novo').length,'pedidos','novos'],['Para hoje',at.filter(p=>p.data_entrega===ho).length,'pedidos','hoje'],['Próx. 7 dias',at.filter(p=>p.data_entrega>=ho&&p.data_entrega<=sem).length,'pedidos','semana']];
+ const receber=at.filter(p=>p.data_entrega>=ho&&p.data_entrega<=sem).reduce((s,p)=>s+(num(p.total_estimado)||0),0);
+ m.append(h('h2',null,'Oi, Déa! ',h('span',{class:'afetivo'},'o que tem pra hoje?')),h('p',{class:'sub'},'Atualizado às '+S.d.quando+'.'),
+  h('div',{class:'tiles'},tiles.map(([t,v,aba,f])=>h('div',{class:'tile',onclick:()=>{S.aba=aba;if(f)S.filtro=f;nav();render()}},h('b',null,v),h('span',null,t))),h('div',{class:'tile d'},h('b',null,brl(receber)),h('span',null,'estimado nos próximos 7 dias'))));
+ const prox=at.sort((a,b)=>chaveData(a).localeCompare(chaveData(b))).slice(0,6);
+ m.append(h('h3',null,'Próximas encomendas'));
+ if(!prox.length)m.append(h('div',{class:'vazio'},'Nenhuma encomenda em aberto. 😊'));
+ prox.forEach(p=>m.append(cardPedido(p,true)));
+ m.append(h('p',{class:'sub',style:'margin-top:18px'},'Instagram: ',S.d.instagram.conectado?h('span',{class:'ok'},'conectado'+(S.d.instagram.usuario?' (@'+S.d.instagram.usuario+')':'')):h('span',{class:'nok'},'não conectado — veja a aba Instagram')))}
+
+/* ---------- Pedidos ---------- */
+function msgPedido(p){const nome=(p.nome||'').split(' ')[0],q=br(p.data_entrega)+(p.horario?' às '+p.horario:'');
+ if(p.status==='Pronto')return'Oi, '+nome+'! Aqui é a Déa, da Sweet Déa 🍰 Sua encomenda '+p.id+' está prontinha! '+(p.tipo_entrega==='Entrega'?'Já combino a entrega com você.':'Pode vir buscar quando quiser, combinado?');
+ return'Oi, '+nome+'! Aqui é a Déa, da Sweet Déa 🍰 Recebi sua encomenda '+p.id+' para '+q+'. Vou te passar o valor e confirmar os detalhes, tudo bem?'}
+function cardPedido(p,compacto){
+ const ho=hoje(),am=addDias(1),cls=p.data_entrega===ho?'hoje':p.data_entrega===am?'amanha':'';
+ const sel=h('select',{class:'st s-'+p.status.replace(/\s.*/,'')},S.d.statusPedido.map(s=>h('option',{value:s,selected:s===p.status},s)));
+ sel.addEventListener('change',()=>{const ant=p.status,novo=sel.value;p.status=novo;sel.className='st s-'+novo.replace(/\s.*/,'');run('pnl_setPedido',[p._l,{status:novo}],()=>{toast('Status atualizado ✔');nav()},()=>{p.status=ant;sel.value=ant;sel.className='st s-'+ant.replace(/\s.*/,'')})});
+ const tot=h('input',{type:'text',inputmode:'decimal',value:p.total_estimado===''?'':String(p.total_estimado).replace('.',','),placeholder:'0,00'});
+ tot.addEventListener('change',()=>{run('pnl_setPedido',[p._l,{total_estimado:tot.value}],()=>{const n=num(tot.value);p.total_estimado=n==null?'':n;toast('Valor salvo ✔')})});
+ return h('div',{class:'card'},
+  h('div',{class:'data '+cls},h('small',null,cls==='hoje'?'hoje':cls==='amanha'?'amanhã':dow(p.data_entrega)),h('b',null,br(p.data_entrega)),h('i',null,p.horario||'')),
+  h('div',{class:'corpo'},h('h3',null,p.nome,h('small',null,p.id+' · '+p.tipo_entrega)),
+   h('div',{class:'meta'},'Pedido em '+(p.criado_em||'').replace(/^(\d{4})-(\d{2})-(\d{2})/,'$3/$2')+' · '+(p.pagamento||'pagamento a combinar')),
+   p.alerta?h('div',{class:'alerta'},'⚠ '+p.alerta):null,
+   h('div',{class:'itens'},p.itens),
+   p.tipo_entrega==='Entrega'&&p.endereco?h('div',{class:'obs'},h('b',null,'Endereço: '),p.endereco):null,
+   p.observacoes?h('div',{class:'obs'},h('b',null,'Obs.: '),p.observacoes):null,
+   h('div',{class:'acoes'},sel,h('label',{class:'valor'},'R$',tot),h('a',{class:'btn wa',target:'_blank',rel:'noopener',href:waLink(p.whatsapp,msgPedido(p)),onclick:e=>{e.currentTarget.href=waLink(p.whatsapp,msgPedido(p))}},'💬 WhatsApp'),btnPag(p,tot),h('button',{onclick:()=>run('pnl_extrato',[p.id],t=>verTexto('📋 Extrato de insumos • '+p.id,t))},'📋 Extrato'))))}
+function verTexto(tit,txt){const fundo=h('div',{style:'position:fixed;inset:0;background:rgba(40,25,15,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:99',onclick:e=>{if(e.target===fundo)fundo.remove()}},h('div',{style:'background:#fff;border-radius:18px;max-width:520px;width:100%;max-height:85vh;overflow:auto;padding:20px'},h('h3',{style:'margin-top:0'},tit),h('pre',{style:'white-space:pre-wrap;font:inherit;line-height:1.6;margin:0'},txt),h('button',{style:'margin-top:16px',onclick:()=>fundo.remove()},'Fechar')));document.body.append(fundo)}
+function btnPag(p,tot){
+const caixa=h('span',{style:'display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap'});
+const pago=/^pago/i.test(p.pagamento||'');
+const mostraLink=(link,valor)=>{const nome=(p.nome||'').split(' ')[0];
+  const msg='Oi, '+nome+'! Aqui é a Déa, da Sweet Déa 🍰 Segue o link para pagamento da sua encomenda '+p.id+' ('+brl(valor)+'). Pode pagar por Pix ou cartão: '+link;
+  caixa.replaceChildren(h('a',{class:'btn wa',target:'_blank',rel:'noopener',href:waLink(p.whatsapp,msg)},'💳 Enviar link à cliente'),
+    h('button',{class:'btn sec',style:'padding:8px 12px;font-size:.85rem',onclick:()=>{navigator.clipboard&&navigator.clipboard.writeText(link).then(()=>toast('Link copiado ✔'))}},'Copiar link'))};
+if(pago){caixa.append(h('span',{class:'ok'},'✅ Pago'));return caixa}
+if(p.link_pagamento){mostraLink(p.link_pagamento,num(p.total_estimado)||0);return caixa}
+const b=h('button',{class:'btn sec',style:'padding:8px 12px;font-size:.85rem',onclick:()=>{const v=num(tot.value);
+  if(!v){toast('Preencha o valor do pedido antes de gerar o link.',true);return}
+  b.disabled=true;b.textContent='Gerando link…';
+  run('pnl_linkPagamento',[p._l,v],r=>{p.link_pagamento=r.link;p.total_estimado=r.valor;p.pagamento='Aguardando pagamento (PagBank)';mostraLink(r.link,r.valor);toast('Link de pagamento criado ✔')},
+    ()=>{b.disabled=false;b.textContent='💳 Gerar link PagBank'})}},'💳 Gerar link PagBank');
+caixa.append(b);return caixa}
+function vPedidos(m){
+ const ho=hoje(),sem=addDias(7),P=S.d.pedidos;
+ const F={fazer:['A fazer',p=>ativoPed(p)],hoje:['Hoje',p=>ativoPed(p)&&p.data_entrega===ho],semana:['Próx. 7 dias',p=>ativoPed(p)&&p.data_entrega>=ho&&p.data_entrega<=sem],novos:['Novos',p=>p.status==='Novo'],feitos:['Concluídos',p=>!ativoPed(p)],todos:['Todos',()=>true]};
+ m.append(h('h2',null,'Pedidos'),h('p',{class:'sub'},'Encomendas feitas pelo app. Mude o status, ajuste o valor combinado e chame a cliente no WhatsApp.'),
+  h('div',{class:'chips'},Object.keys(F).map(k=>h('button',{class:S.filtro===k?'on':'',onclick:()=>{S.filtro=k;render()}},F[k][0]+' ('+P.filter(F[k][1]).length+')'))));
+ const l=P.filter(F[S.filtro][1]).sort((a,b)=>S.filtro==='feitos'||S.filtro==='todos'?chaveData(b).localeCompare(chaveData(a)):chaveData(a).localeCompare(chaveData(b)));
+ if(!l.length)m.append(h('div',{class:'vazio'},'Nada por aqui. 🎉'));
+ l.forEach(p=>m.append(cardPedido(p)))}
+
+/* ---------- Inscrições ---------- */
+function vInscricoes(m){
+ const I=S.d.inscricoes,nomes=[...new Set(I.map(i=>i.curso))];
+ const usadas={};I.forEach(i=>{if(i.status!=='Cancelada')usadas[i.curso]=(usadas[i.curso]||0)+1});
+ const sel=h('select',{style:'width:auto'},h('option',{value:''},'Todos os cursos'),nomes.map(n=>h('option',{value:n,selected:n===S.cursoF},n)));
+ sel.addEventListener('change',()=>{S.cursoF=sel.value;render()});
+ m.append(h('h2',null,'Inscrições'),h('p',{class:'sub'},'Pré-inscrições feitas pelo app. Marque "Confirmada (pago)" quando a aluna pagar; "Cancelada" libera a vaga.'),h('div',{class:'barra'},sel));
+ if(!I.length)return m.append(h('div',{class:'vazio'},'Nenhuma inscrição ainda.'));
+ (S.cursoF?[S.cursoF]:nomes).forEach(n=>{
+  const c=S.d.cursos.find(x=>x.nome===n),v=c&&num(c.vagas),u=usadas[n]||0;
+  m.append(h('div',{class:'grupo'},h('h3',null,n),h('span',{class:'vagas'+(v!=null&&u>=v?' cheio':'')},v!=null?u+' de '+v+' vagas':u+' inscritas')));
+  I.filter(i=>i.curso===n).sort((a,b)=>(b.criado_em||'').localeCompare(a.criado_em||'')).forEach(i=>{
+   const st=h('select',{class:'st s-'+i.status.replace(/\s.*/,'')},S.d.statusInscricao.map(s=>h('option',{value:s,selected:s===i.status},s)));
+   st.addEventListener('change',()=>{const ant=i.status,novo=st.value;i.status=novo;st.className='st s-'+novo.replace(/\s.*/,'');run('pnl_setInscricao',[i._l,{status:novo}],()=>{toast('Status atualizado ✔');nav();render()},()=>{i.status=ant;st.value=ant;st.className='st s-'+ant.replace(/\s.*/,'')})});
+   const msg='Oi, '+(i.nome||'').split(' ')[0]+'! Aqui é a Déa 🎓 Vi sua pré-inscrição '+i.id+' no curso '+i.curso+'. Posso te passar como garantir a sua vaga?';
+   m.append(h('div',{class:'card'},h('div',{class:'corpo'},h('h3',null,i.nome,h('small',null,i.id+' · inscrita em '+(i.criado_em||'').replace(/^(\d{4})-(\d{2})-(\d{2})/,'$3/$2'))),
+    h('div',{class:'meta'},[i.whatsapp,i.email].filter(Boolean).join(' · ')),i.observacoes?h('div',{class:'obs'},h('b',null,'Obs.: '),i.observacoes):null,
+    h('div',{class:'acoes'},st,h('a',{class:'btn wa',target:'_blank',rel:'noopener',href:waLink(i.whatsapp,msg)},'💬 WhatsApp')))))})})}
+
+/* ---------- Editores (Cardápio, Monte seu bolo, Cursos) ---------- */
+function vEditor(m){
+ const k=S.aba,E=ESPEC[k];
+ m.append(h('h2',null,E.t),h('p',{class:'sub'},E.sub));
+ const lista=h('div',{class:'grid'}),barra=h('div',{class:'barra'},h('button',{class:'btn',onclick:()=>{lista.prepend(cardEd(k,{l:0,v:{ativo:'SIM'}}))}},E.novo));
+ m.append(barra,lista,h('div',{class:'carregando',id:'ld'},'Carregando…'));
+ const pronto=t=>{const ld=document.getElementById('ld');if(ld)ld.remove();if(S.aba!==k)return;lista.replaceChildren(...t.rows.map(r=>{const v={};t.hn.forEach((hh,j)=>v[hh]=r.v[j]);return cardEd(k,{l:r.l,v:v})}));if(!t.rows.length)lista.replaceChildren(h('div',{class:'vazio'},'Ainda não tem nada aqui. Clique em "'+E.novo+'".'))};
+ if(S.ed[k])pronto(S.ed[k]);else run('pnl_ler',[k],t=>{S.ed[k]=t;pronto(t)})}
+/* Área do curso: grupo do WhatsApp só com as confirmadas (pagas) */
+function areaCurso(v,l){
+  const todas=(S.d.inscricoes||[]);
+  const jaFeito=String(v.feito||'').trim().toUpperCase()==='SIM';
+  const link=String(v.grupo_link||'').trim();
+  const parts=todas.filter(i=>i.curso===v.nome&&i.status==='Confirmada (pago)');
+  const pre=todas.filter(i=>i.curso===v.nome&&i.status==='Pré-inscrita').length;
+  const feitoBtn=h('button',{class:'btn'+(jaFeito?'':' primary'),onclick:()=>run('pnl_cursoFeito',[l,!jaFeito],()=>{toast(jaFeito?'Curso reaberto ✔':'Curso marcado como feito ✔');nav();render()})},jaFeito?'Reabrir curso':'Marcar curso como feito');
+  const lista=parts.length?parts.map(i=>{const msg='Oi, '+(i.nome||'').split(' ')[0]+'! Aqui é a Déa. Este é o grupo do curso '+v.nome+': '+link;return h('div',{class:'campo'},h('span',null,(i.nome||'')+' · '+(i.whatsapp||'')),link?h('a',{class:'btn wa',target:'_blank',rel:'noopener',href:waLink(i.whatsapp,msg)},'💬 Enviar link do grupo'):h('span',{class:'dica'},'cole o link do grupo acima'))}):[h('div',{class:'dica'},'Nenhuma inscrição confirmada (paga) ainda.')];
+  return h('div',{class:'area-curso'},h('h4',null,'Área do curso'),h('div',{class:'rod'},feitoBtn),h('div',{class:'sub'},'Grupo do WhatsApp: crie no app, copie o link de convite e cole no campo acima. Confirmadas (pagas): '+parts.length+' · Pré-inscritas: '+pre),lista);
+}
+function cardEd(k,r){
+ const E=ESPEC[k],v=r.v,els={};let l=r.l;
+ const nomeEl=h('h3',null,E.nome(v)||'Novo item');
+ const sw=h('input',{type:'checkbox',checked:String(v.ativo||'SIM').toUpperCase().replace('Ã','A')!=='NAO'});
+ const est=h('span',{class:'est'},l?'salvo':'novo — preencha e salve'),btn=h('button',{class:'btn',disabled:!!l},'Salvar');
+ const card=h('div',{class:'ed'+(l?'':' sujo')});
+ const sujo=()=>{card.classList.add('sujo');btn.disabled=false;est.textContent='alterações não salvas';nomeEl.textContent=E.nome(coleta())||'Novo item';card.classList.toggle('off',!sw.checked)};
+ const coleta=()=>{const o={ativo:sw.checked?'SIM':'NÃO'};E.campos.forEach(([c,,t])=>{const e=els[c];o[c]=t==='chk'?(e.checked?'SIM':''):e.value});return o};
+ card.append(h('div',{class:'cab'},nomeEl,h('label',{class:'sw',title:'Aparece no app?'},sw,'No app')));
+ E.campos.forEach(([c,rot,t,op])=>{
+  let el;const val=v[c]==null?'':v[c];
+  if(t==='area')el=h('textarea',null,val);
+  else if(t==='sel')el=h('select',null,h('option',{value:''},'— escolha —'),op.map(o=>h('option',{value:o,selected:o===val},o)));
+  else if(t==='chk')el=h('input',{type:'checkbox',checked:String(val).toUpperCase()==='SIM'});
+  else if(t==='date')el=h('input',{type:'date',value:val});
+  else if(t==='num')el=h('input',{type:'text',inputmode:'decimal',value:String(val).replace('.',',')});
+  else el=h('input',{type:'text',value:val});
+  els[c]=el;el.addEventListener('input',sujo);el.addEventListener('change',sujo);
+  if(t==='chk')card.append(h('div',{class:'campo'},h('label',{class:'chk'},el,rot)));
+  else if(t==='foto'){const im=h('img',{alt:'',src:imgUrl(val)||'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='});el.addEventListener('change',()=>{im.src=imgUrl(el.value)||im.src});card.append(h('div',{class:'campo'},h('label',null,rot),h('div',{class:'foto-lin'},im,el),h('div',{class:'dica'},'Suba a foto no Google Drive, compartilhe como "qualquer pessoa com o link" e cole o link aqui.')))}
+  else card.append(h('div',{class:'campo'},h('label',null,rot),el))});
+ sw.addEventListener('change',sujo);
+ btn.addEventListener('click',()=>{btn.disabled=true;est.textContent='salvando…';run('pnl_salvar',[k,l,coleta()],nl=>{l=nl;S.ed[k]=null;card.classList.remove('sujo');est.textContent='salvo ✔';toast('Salvo! O app já mostra a mudança.')},()=>{btn.disabled=false;est.textContent='não salvou — tente de novo'})});
+ card.append(h('div',{class:'rod'},btn,est));
+  if(k==='cursos'&&l)card.append(areaCurso(v,l));
+ card.classList.toggle('off',!sw.checked);
+ return card}
+
+/* ---------- Configurações ---------- */
+function vConfig(m){
+ m.append(h('h2',null,'Configurações'),h('p',{class:'sub'},'Dados gerais que aparecem no app. Cada campo salva sozinho quando você sai dele.'),h('div',{class:'carregando',id:'ld'},'Carregando…'));
+ const pronto=t=>{const ld=document.getElementById('ld');if(ld)ld.remove();if(S.aba!=='config')return;const box=h('div',{class:'cfg'});
+  t.rows.forEach(r=>{const key=String(r.v[0]).toLowerCase().trim(),val=r.v[1]||'';const el=key==='aviso'?h('textarea',null,val):h('input',{type:'text',value:val});
+   el.addEventListener('change',()=>{run('pnl_salvar',['config',r.l,{valor:el.value}],()=>{S.ed.config=null;toast('Salvo ✔')})});
+   box.append(h('div',{class:'campo'},h('label',null,CFG[key]||r.v[0]),el,r.v[2]&&!CFG[key]?h('div',{class:'dica'},r.v[2]):null))});
+  m.append(box)};
+ if(S.ed.config)pronto(S.ed.config);else run('pnl_ler',['config'],t=>{S.ed.config=t;pronto(t)})}
+
+/* ---------- Instagram ---------- */
+function vInsta(m){
+ const i=S.d.instagram,ta=h('textarea',{placeholder:'Cole o token aqui',style:'min-height:80px'}),b=h('button',{class:'btn'},i.conectado?'Reconectar':'Conectar');
+ b.addEventListener('click',()=>{if(!ta.value.trim())return toast('Cole o token primeiro.',true);b.disabled=true;b.textContent='Testando…';
+  run('pnl_conectarInstagram',[ta.value],r=>{ta.value='';S.d.instagram={conectado:true,usuario:r.usuario};toast('Conectado! '+r.total+' postagens encontradas ✔');render()},()=>{b.disabled=false;b.textContent=i.conectado?'Reconectar':'Conectar'})});
+ m.append(h('h2',null,'Instagram'),h('p',{class:'sub'},'As últimas postagens do @sweetdeaoficial aparecem na tela inicial do app.'),
+  h('div',{class:'passos'},h('b',null,'Situação: '),i.conectado?h('span',{class:'ok'},'conectado'+(i.usuario?' como @'+i.usuario:'')):h('span',{class:'nok'},'não conectado'),
+   h('p',{style:'margin-top:10px'},'Se as postagens pararem de aparecer (ou chegar um e-mail pedindo para reconectar), gere um token novo:'),
+   h('ol',null,h('li',null,'No painel da Meta (developers.facebook.com), abra o app "Sweet Dea Site" › API do Instagram › Gerar token.'),h('li',null,'Copie o token e cole abaixo. Depois clique em Conectar.'))),
+  h('div',{class:'campo',style:'max-width:640px'},ta),b)}
+
+document.getElementById('atualizar').addEventListener('click',()=>{S.ed={};carregar(()=>{toast('Atualizado ✔');render()})});
+carregar();
+</script>
+<script>
+/* ---------- Estoque, Receitas e Clientes (planilha de Estoque + aba Clientes) ---------- */
+const ptNum=v=>{if(v===''||v==null)return null;let s=String(v).replace(/[^\d,.-]/g,'');s=s.replace(/\./g,'').replace(',','.');const n=Number(s);return isNaN(n)?null:n};
+const fmtN=n=>Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:1});
+const dataIso=s=>{const p=String(s||'').split('/');return p.length===3?p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0'):''};
+document.getElementById('atualizar').addEventListener('click',()=>{S.g=null;S.cp=null});
+function gstCarregar(m,fn,forcar){
+  if(S.g&&!forcar)return fn(m);
+  if(m)m.replaceChildren(h('div',{class:'carregando'},'Carregando…'));
+  run('gst_dados',[],g=>{S.g=g;if(['estoque','receitas','clientes'].indexOf(S.aba)>=0)render()},
+    ()=>{if(m)m.replaceChildren(h('div',{class:'vazio'},'Não consegui abrir a planilha de estoque. Confira se esta conta tem acesso a ela.'))});
+}
+/* ---------- Estoque ---------- */
+function vEstoque(m){
+  if(!S.g)return gstCarregar(m,vEstoque);
+  const E=S.g.estoque;S.estF=S.estF||'todos';S.estQ=S.estQ||'';
+  const cont=k=>E.filter(x=>x.status===k).length;
+  m.append(h('h2',{},'Estoque'),h('div',{class:'sub'},'Atualize a quantidade quando comprar ou usar um insumo. O total em gramas e o status são calculados sozinhos.'));
+  const F=[['todos','Todos ('+E.length+')'],['Repor','Repor ('+cont('Repor')+')'],['Atenção','Vence logo ('+cont('Atenção')+')'],['Vencido','Vencidos ('+cont('Vencido')+')']];
+  m.append(h('div',{class:'chips'},F.map(([k,t])=>h('button',{class:S.estF===k?'on':'',onclick:()=>{S.estF=k;render()}},t))));
+  const busca=h('input',{type:'text',placeholder:'Buscar insumo ou marca…',value:S.estQ});
+  const lista=h('div',{class:'grid'});
+  const desenha=()=>{const q=S.estQ.toLowerCase();
+    lista.replaceChildren(...E.filter(x=>(S.estF==='todos'||x.status===S.estF)&&(!q||(x.insumo+' '+x.marca).toLowerCase().includes(q))).map(cartaoEst));
+    if(!lista.children.length)lista.append(h('div',{class:'vazio'},'Nada por aqui.'))};
+  busca.addEventListener('input',()=>{S.estQ=busca.value;desenha()});
+  m.append(h('div',{class:'barra',style:'margin-bottom:12px'},busca),lista);desenha();
+}
+function cartaoEst(x){
+  const qtd=h('input',{type:'text',inputmode:'decimal',value:x.qtd});
+  const min=h('input',{type:'text',inputmode:'decimal',value:x.minimo,placeholder:'em gramas'});
+  const val=h('input',{type:'date',value:dataIso(x.validade)});
+const cus=h('input',{type:'text',inputmode:'decimal',value:x.custo,placeholder:'ex.: 12,90'});
+  const card=h('div',{class:'ed'});
+  [qtd,min,val,cus].forEach(i=>i.addEventListener('input',()=>card.classList.add('sujo')));
+  const cor={'OK':'#DDEBD0','Repor':'#F9D8D6','Atenção':'#FFF1C9','Vencido':'#F25160'}[x.status]||'#eee';
+  const salvar=h('button',{class:'btn',onclick:()=>{salvar.disabled=true;
+    run('gst_salvarEstoque',[x._l,{qtd:qtd.value,minimo:min.value,validade:val.value,custo:cus.value}],()=>{toast('Estoque salvo!');S.pr=null;gstCarregar(null,null,true)},()=>{salvar.disabled=false})}},'Salvar');
+  card.append(
+    h('div',{class:'cab'},h('h3',{title:x.insumo},x.insumo),h('span',{class:'vagas',style:'background:'+cor+(x.status==='Vencido'?';color:#fff':'')},x.status||'—')),
+    h('div',{class:'meta'},[x.marca,x.categoria].filter(Boolean).join(' • ')+' • total: '+(x.total||'0')+' g'),
+    h('div',{class:'campo'},h('label',{},x.unidade==='un'?'Qtd em estoque (pacotes de '+x.embalagem+' g)':'Qtd em estoque (g)'),qtd),
+    h('div',{class:'campo'},h('label',{},'Estoque mínimo (g), abaixo disso aparece "Repor"'),min),
+    h('div',{class:'campo'},h('label',{},'Validade'),val),
+h('div',{class:'campo'},h('label',{},x.embalagem?(x.unidade==='un'?'Preço pago por unidade ('+x.embalagem+' g), em R$':'Preço pago pela embalagem de '+x.embalagem+' g, em R$'):'Preço pago (R$). Preencha o tamanho da embalagem na planilha'),cus),
+    x.obs?h('div',{class:'campo'},h('div',{class:'dica'},x.obs)):null,
+    h('div',{class:'rod'},salvar));
+  return card;
+}
+/* ---------- Receitas ---------- */
+function vReceitas(m){
+  if(!S.g)return gstCarregar(m,vReceitas);
+  const R=S.g.receitas;
+  m.append(h('h2',{},'Receitas'),h('div',{class:'sub'},'Fichas técnicas ligadas ao estoque. Escolha quantas receitas vai fazer e veja se o estoque dá conta.'));
+  if(!R.length){m.append(h('div',{class:'vazio'},'Nenhuma receita cadastrada ainda. As receitas são cadastradas na aba Receitas da planilha de Estoque.'));return}
+  const grupos={};
+  R.forEach(r=>{const k=r.produto+(r.tamanho?' • '+r.tamanho:'');(grupos[k]=grupos[k]||{rend:r.rendimento,itens:[]}).itens.push(r)});
+  S.mult=S.mult||{};
+  Object.keys(grupos).sort().forEach(k=>{
+    const g=grupos[k],box=h('div',{class:'ed',style:'margin-bottom:14px'}),corpo=h('div');
+    const inp=h('input',{type:'number',min:'1',value:S.mult[k]||1,style:'width:90px'});
+    const desenha=()=>{const n=Math.max(1,Number(inp.value)||1);S.mult[k]=n;let falta=0;
+      corpo.replaceChildren(...g.itens.map(i=>{const q=(ptNum(i.qtd)||0)*n,e=ptNum(i.estoque)||0,ok=e>=q;if(!ok)falta++;
+        return h('div',{class:'meta',style:'display:flex;justify-content:space-between;gap:8px;margin:0;padding:4px 0;border-bottom:1px solid #eee'+(ok?'':';color:#c0392b;font-weight:800')},
+          h('span',{},i.insumo),h('span',{},fmtN(q)+' g'+(ok?'':' (tem '+fmtN(e)+' g)')))}),
+        h('div',{class:falta?'nok':'ok',style:'margin-top:8px'},falta?'Falta '+falta+' insumo(s) para '+n+' receita(s).':'O estoque dá para '+n+' receita(s).'))};
+    inp.addEventListener('input',desenha);
+    const pode=Math.min(...g.itens.map(i=>{const q=ptNum(i.qtd)||0;return q?Math.floor((ptNum(i.estoque)||0)/q):Infinity}));
+    box.append(h('div',{class:'cab'},h('h3',{title:k},k),h('span',{class:'vagas'},isFinite(pode)?'dá para '+pode:'—')),
+      g.rend?h('div',{class:'meta'},'Rende: '+g.rend):null,
+      h('div',{class:'barra',style:'margin-bottom:8px'},h('b',{},'Quantas receitas?'),inp),corpo);
+    desenha();m.append(box);
+  });
+}
+/* ---------- Preços ---------- */
+function vPrecos(m){
+if(!S.pr){m.append(h('div',{class:'carregando'},'Calculando preços…'));
+run('pnl_precos',[],d=>{S.pr=d;if(S.aba==='precos')render()},()=>{m.replaceChildren(h('div',{class:'vazio'},'Não consegui abrir a precificação na planilha de estoque.'))});return}
+const d=S.pr,a=d.ajustes,R=v=>v==null||v===''?'—':brl(Number(v)||0);
+const pct=x=>(Math.round((Number(x)||0)*1000)/10).toLocaleString('pt-BR')+'%';
+const fv=v=>v===''||v==null?'':String(v).replace('.',',');
+m.append(h('h2',{},'Preços'),h('div',{class:'sub'},'Custo de cada produto (ingredientes, embalagem, seu tempo e o forno) e o preço sugerido para ter lucro. Atualiza sozinho quando você cadastra receitas e preços dos insumos.'));
+const campos=[['hora','Valor da sua hora de trabalho (R$)',a.hora],['tarifa','Tarifa de energia (R$ por kWh)',a.tarifa],['forno','Potência do forno (kW)',a.forno],['faturamento','Quanto a confeitaria vende em um mês normal (R$)',a.faturamento],['taxa','Taxa de pagamento (%)',a.taxa===''?'':Math.round(a.taxa*1000)/10],['margem','Margem de lucro (%)',a.margem===''?'':Math.round(a.margem*1000)/10]];
+const inps={},box=h('div',{class:'ed',style:'margin-bottom:14px'});
+const sAj=h('button',{class:'btn',onclick:()=>{sAj.disabled=true;const c={};for(const k in inps)c[k]=inps[k].value;run('pnl_salvarAjustes',[c],()=>{toast('Ajustes salvos!');S.pr=null;render()},()=>{sAj.disabled=false})}},'Salvar ajustes');
+box.append(h('div',{class:'cab'},h('h3',{},'Ajustes de preço')),h('div',{class:'meta'},'Custos fixos do mês: '+R(a.fixos)+' ('+pct(a.pctFixos)+' do que vende). A lista de custos fixos fica na aba "Ajustes de preço" da planilha de estoque.'),...campos.map(([k,t,v])=>{inps[k]=h('input',{type:'text',inputmode:'decimal',value:fv(v)});inps[k].addEventListener('input',()=>box.classList.add('sujo'));return h('div',{class:'campo'},h('label',{},t),inps[k])}),h('div',{class:'rod'},sAj));
+m.append(box);
+const it=d.itens;
+if(!it.length){m.append(h('div',{class:'vazio'},'Nenhuma receita cadastrada ainda.'));return}
+const sit=x=>x.semPreco>0||x.sugerido==null?'falta':x.atual==null?'sem':x.atual<x.sugerido-0.005?'abaixo':'ok';
+S.prF=S.prF||'todos';const cnt=k=>it.filter(x=>sit(x)===k).length;
+m.append(h('div',{class:'chips'},[['todos','Todos ('+it.length+')'],['abaixo','Abaixo do sugerido ('+cnt('abaixo')+')'],['falta','Faltam preços de insumos ('+cnt('falta')+')'],['ok','OK ('+cnt('ok')+')']].map(([k,t])=>h('button',{class:S.prF===k?'on':'',onclick:()=>{S.prF=k;render()}},t))));
+const lista=h('div',{class:'grid'});
+it.filter(x=>S.prF==='todos'||sit(x)===S.prF).forEach(x=>lista.append(cartaoPreco(x,sit(x),fv)));
+if(!lista.children.length)lista.append(h('div',{class:'vazio'},'Nada por aqui.'));
+m.append(lista);
+}
+function cartaoPreco(x,s,fv){
+const nome=x.produto+(x.tamanho?' • '+x.tamanho:'');
+const emb=h('input',{type:'text',inputmode:'decimal',value:fv(x.embalagem),placeholder:'R$ por unidade'});
+const tra=h('input',{type:'text',inputmode:'decimal',value:fv(x.trabalho),placeholder:'minutos'});
+const frn=h('input',{type:'text',inputmode:'decimal',value:fv(x.forno),placeholder:'minutos'});
+const card=h('div',{class:'ed'});
+[emb,tra,frn].forEach(i=>i.addEventListener('input',()=>card.classList.add('sujo')));
+const cor={ok:'#DDEBD0',abaixo:'#F9D8D6',falta:'#FFF1C9',sem:'#eee'}[s];
+const rot={ok:'OK',abaixo:'Abaixo do sugerido',falta:'Faltam preços',sem:'Sem preço no site'}[s];
+const dif=x.atual!=null&&x.sugerido?Math.round((x.atual/x.sugerido-1)*100):null;
+const un=x.rende>1?' (unid.)':'';
+const salvar=h('button',{class:'btn',onclick:()=>{salvar.disabled=true;run('pnl_salvarPreco',[x._l,{embalagem:emb.value,trabalho:tra.value,forno:frn.value}],()=>{toast('Salvo!');S.pr=null;render()},()=>{salvar.disabled=false})}},'Salvar');
+card.append(h('div',{class:'cab'},h('h3',{title:nome},nome),h('span',{class:'vagas',style:'background:'+cor},rot)),
+h('div',{class:'meta'},'Rende '+x.rende+(x.rende>1?' unidades':' unidade')+' • ingredientes da receita: '+brl(x.custoReceita)+(x.semPreco?' • '+x.semPreco+' insumo(s) sem preço no Estoque':'')),
+h('div',{style:'display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0'},
+h('div',{},h('div',{class:'meta',style:'margin:0'},'Custo'+un),h('b',{},x.custoUn==null?'—':brl(x.custoUn))),
+h('div',{},h('div',{class:'meta',style:'margin:0'},'Sugerido'+un),h('b',{},x.sugerido==null?'—':brl(x.sugerido))),
+h('div',{},h('div',{class:'meta',style:'margin:0'},'Cobra hoje'),h('b',{style:dif!=null&&dif<0?'color:#c0392b':''},x.atual==null?'—':brl(x.atual)+(dif!=null?' ('+(dif>0?'+':'')+dif+'%)':'')))),
+h('div',{class:'campo'},h('label',{},'Embalagem por unidade (R$)'),emb),
+h('div',{class:'campo'},h('label',{},'Tempo de trabalho por receita (minutos)'),tra),
+h('div',{class:'campo'},h('label',{},'Tempo de forno por receita (minutos)'),frn),
+h('div',{class:'rod'},salvar));
+return card;
+}
+/* ---------- Lista de compras ---------- */
+function vCompras(m){
+  S.cpDias=S.cpDias||7;
+  m.append(h('h2',{},'Lista de compras'),h('div',{class:'sub'},'Soma os ingredientes dos pedidos em aberto (pelas receitas) e compara com o estoque.'));
+  const D=[[1,'Hoje e amanhã'],[7,'Próximos 7 dias'],[14,'Próximos 14 dias']];
+  m.append(h('div',{class:'chips'},D.map(([d,t])=>h('button',{class:S.cpDias===d?'on':'',onclick:()=>{S.cpDias=d;S.cp=null;render()}},t))));
+  const box=h('div');m.append(box);
+  const desenha=c=>{
+    const fN=n=>Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:1});
+    box.replaceChildren(h('div',{class:'meta'},c.pedidos+' pedido(s) em aberto com entrega até '+br(c.ate)+'.'));
+    if(!c.temReceitas)box.append(h('div',{class:'vazio'},'Ainda não há receitas cadastradas. Assim que a aba Receitas tiver as fichas técnicas, a lista aparece aqui.'));
+    else if(!c.insumos.length)box.append(h('div',{class:'vazio'},'Nenhum ingrediente necessário para os pedidos desse período.'));
+    else{
+      const faltam=c.insumos.filter(i=>i.falta>0);
+      box.append(h('div',{class:faltam.length?'nok':'ok',style:'margin:6px 0 10px'},faltam.length?'Falta comprar '+faltam.length+' item(ns).':'O estoque dá conta de tudo. ✔'));
+      const tab=h('div',{class:'ed'});
+      c.insumos.forEach(i=>tab.append(h('div',{class:'meta',style:'display:flex;justify-content:space-between;gap:10px;margin:0;padding:6px 0;border-bottom:1px solid #eee'+(i.falta>0?';color:#c0392b;font-weight:800':'')},
+        h('span',{},i.insumo+(i.noEstoque?'':' (não está no estoque)')),
+        h('span',{style:'text-align:right'},'precisa '+fN(i.precisa)+' g • tem '+fN(i.tem)+' g'+(i.falta>0?' • comprar '+fN(i.falta)+' g':'')))));
+      box.append(tab);
+    }
+    if(c.semReceita.length)box.append(h('h3',{style:'margin-top:16px'},'Itens sem receita cadastrada'),h('div',{class:'sub'},'Esses itens não entraram na conta: '+c.semReceita.join(' • ')));
+    if(c.alertas.length){box.append(h('h3',{style:'margin-top:16px'},'Atenção no estoque'));
+      c.alertas.forEach(a=>box.append(h('div',{class:'meta'},'• '+a.insumo+(a.marca?' ('+a.marca+')':'')+': '+a.status+(a.validade?' • validade '+a.validade:''))))}
+  };
+  if(S.cp&&S.cp.dias===S.cpDias)return desenha(S.cp);
+  box.append(h('div',{class:'carregando'},'Calculando…'));
+  run('gst_compras',[S.cpDias],c=>{S.cp=c;if(S.aba==='compras')desenha(c)},()=>box.replaceChildren(h('div',{class:'vazio'},'Não consegui calcular a lista agora.')));
+}
+/* ---------- Clientes ---------- */
+function vClientes(m){
+  if(!S.g)return gstCarregar(m,vClientes);
+  const C=S.g.clientes;
+  m.append(h('h2',{},'Clientes'),h('div',{class:'sub'},'Lista montada sozinha a partir dos pedidos feitos no app.'));
+  if(!C.length){m.append(h('div',{class:'vazio'},'Ainda não há clientes. Eles aparecem aqui a partir do primeiro pedido feito no app.'));return}
+  S.cliQ=S.cliQ||'';
+  const busca=h('input',{type:'text',placeholder:'Buscar por nome ou WhatsApp…',value:S.cliQ}),lista=h('div',{class:'grid'});
+  const desenha=()=>{const q=S.cliQ.toLowerCase();
+    lista.replaceChildren(...C.filter(c=>!q||(c.nome+' '+c.whatsapp).toLowerCase().includes(q)).map(c=>h('div',{class:'ed'},
+      h('div',{class:'cab'},h('h3',{},c.nome||'(sem nome)'),h('span',{class:'vagas'},c.total+(String(c.total)==='1'?' pedido':' pedidos'))),
+      h('div',{class:'meta'},'Primeiro pedido: '+(c.primeiro||'—')+' • Último: '+(c.ultimo||'—')),
+      c.aniversario?h('div',{class:'meta'},'Aniversário: '+c.aniversario):null,
+      c.obs?h('div',{class:'obs'},c.obs):null,
+      h('div',{class:'acoes'},h('a',{class:'btn wa',href:waLink(c.whatsapp,'Oi, '+(c.nome||'')+'! Aqui é a Déa, da Sweet Déa.'),target:'_blank'},'WhatsApp')))))};
+  busca.addEventListener('input',()=>{S.cliQ=busca.value;desenha()});
+  m.append(h('div',{class:'barra',style:'margin-bottom:12px'},busca),lista);desenha();
+}
+</script>
+</body>
+</html>
