@@ -51,7 +51,7 @@ function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){retur
 function brl(n){return Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
 function norm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();}
 function emoji(c){return EMOJI[norm(c)]||'🍰';}
-document.getElementById('pedir').href = 'https://script.google.com/macros/s/AKfycbwY5epVZRB2NHp1QMAP16hFfwSL_rv1D_rnBxn-CtEN27N0oX6WwEKu-9zVlLPiC0Fs/exec';
+document.getElementById('pedir').href = 'https://script.google.com/macros/s/AKfycbzTmXrbJC9fycbEgxmGT0ol0rPzj52bGh6lI7YGCvugzrAODKUa6vosGSKFVX_X3Z3Txg/exec';
 
 function card(p){
   var foto = p.foto ? ' style="background-image:url(\'' + esc(p.foto) + '\')">' : '>' + emoji(p.categoria);
