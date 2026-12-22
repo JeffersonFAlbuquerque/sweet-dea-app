@@ -382,7 +382,7 @@ function init(dados) {
   infos.push('🚗 Entrega: ' + (c.taxaEntrega || 'a combinar'));
   if (c.pagamento.length) infos.push('💳 ' + c.pagamento.join(' • '));
   $('#infos').innerHTML = infos.map(function (t, i) { return '<div class="info' + (i % 2 ? ' salvia' : '') + '">' + esc(t) + '</div>'; }).join('');
-  $('#rodape').innerHTML = esc(c.nome) + (c.cidade ? ' • ' + esc(c.cidade) : '') + '<br>Pedidos confirmados pelo WhatsApp<br><a href="https://script.google.com/macros/s/AKfycbzO9dZwYWDAy73Q2KE9L4VLYNZlhcRjnrXkqSQ85b0ljLwKN5aQM7DsB8XiWZahlOvc9Q/exec?painel" target="_top" style="display:inline-block;margin-top:10px;color:inherit;opacity:.6;font-size:.85em;text-decoration:none">🔒 Área da Déa</a>';
+  $('#rodape').innerHTML = esc(c.nome) + (c.cidade ? ' • ' + esc(c.cidade) : '') + '<br>Pedidos confirmados pelo WhatsApp<br><a href="https://script.google.com/macros/s/AKfycby_OcvixDekYrNUCFts9Xq1xOd8Cf2R9z5c0x6MLMzie0GqhS_Q_eJcAAEe6w776NWhHw/exec?painel" target="_top" style="display:inline-block;margin-top:10px;color:inherit;opacity:.6;font-size:.85em;text-decoration:none">🔒 Área da Déa</a>';
 
   var dest = D.cardapio.filter(function (p) { return p.destaque; });
   if (!dest.length) $('#bloco-destaques').hidden = true;

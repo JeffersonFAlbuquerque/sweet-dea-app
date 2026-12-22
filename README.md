@@ -9,8 +9,8 @@ App web da Sweet Déa (Confeitaria & Escola).
 
 - Loja (endereço curto): https://jeffersonfalbuquerque.github.io/sweet-dea-app/
 - Painel da Déa (endereço curto): https://jeffersonfalbuquerque.github.io/sweet-dea-app/painel/
-- Loja (endereço direto do Apps Script): https://script.google.com/macros/s/AKfycbzTmXrbJC9fycbEgxmGT0ol0rPzj52bGh6lI7YGCvugzrAODKUa6vosGSKFVX_X3Z3Txg/exec
-- Painel (endereço direto do Apps Script): https://script.google.com/macros/s/AKfycbzO9dZwYWDAy73Q2KE9L4VLYNZlhcRjnrXkqSQ85b0ljLwKN5aQM7DsB8XiWZahlOvc9Q/exec?painel
+- Loja (endereço direto do Apps Script): https://script.google.com/macros/s/AKfycbwY5epVZRB2NHp1QMAP16hFfwSL_rv1D_rnBxn-CtEN27N0oX6WwEKu-9zVlLPiC0Fs/exec
+- Painel (endereço direto do Apps Script): https://script.google.com/macros/s/AKfycby_OcvixDekYrNUCFts9Xq1xOd8Cf2R9z5c0x6MLMzie0GqhS_Q_eJcAAEe6w776NWhHw/exec?painel
 
 ## Como atualizar o app
 
