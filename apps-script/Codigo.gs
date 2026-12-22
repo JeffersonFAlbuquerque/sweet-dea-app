@@ -1004,8 +1004,9 @@ function mkPagamento_(d) {
 function pnl_linkPagamento(l, valor) {
   exigirAdmin_();
   const p = PropertiesService.getScriptProperties();
-  const url = p.getProperty('MAKE_WEBHOOK_LINK');
-  if (!url) throw new Error('A integração com o PagBank ainda não foi configurada no Make.');
+  const token = p.getProperty('PAGBANK_TOKEN');
+  if (!token) throw new Error('Falta a propriedade PAGBANK_TOKEN nas configurações do script.');
+  const base = p.getProperty('PAGBANK_API') || 'https://sandbox.api.pagseguro.com';
   valor = Number(String(valor).replace(',', '.'));
   if (!(valor > 0)) throw new Error('Preencha o valor do pedido antes de gerar o link.');
   l = Number(l);
@@ -1016,21 +1017,29 @@ function pnl_linkPagamento(l, valor) {
   const pega = function (k) { return c[k] ? v[c[k] - 1] : ''; };
   const id = s_(pega('id')).trim();
   if (id.charAt(0) !== 'P') throw new Error('Linha inválida.');
+  const descricao = ('Encomenda ' + id + ' • Sweet Déa').slice(0, 60);
   const corpo = {
-    token: p.getProperty('MAKE_TOKEN'),
-    pedido_id: id,
-    valor: valor,
-    valor_centavos: Math.round(valor * 100),
-    cliente: mkUmaLinha_(pega('nome'), 80),
-    whatsapp: soNumeros_(pega('whatsapp')),
-    descricao: ('Encomenda ' + id + ' • Sweet Déa').slice(0, 60),
-    itens: mkUmaLinha_(pega('itens'), 200)
+    reference_id: id,
+    items: [{ name: descricao, quantity: 1, unit_amount: Math.round(valor * 100) }]
   };
-  const r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', payload: JSON.stringify(corpo), muteHttpExceptions: true });
-  const txt = r.getContentText();
+  const r = UrlFetchApp.fetch(base + '/checkouts', {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + token },
+    payload: JSON.stringify(corpo),
+    muteHttpExceptions: true
+  });
+  const code = r.getResponseCode();
   let link = '';
-  try { const j = JSON.parse(txt); link = s_(j.link || j.url || ''); } catch (err) { link = (txt.match(/https:\/\/\S+/) || [''])[0]; }
-  if (r.getResponseCode() >= 300 || !/^https:\/\//.test(link)) throw new Error('O Make não devolveu o link de pagamento (código ' + r.getResponseCode() + ').');
+  try {
+    const j = JSON.parse(r.getContentText());
+    const pay = (j.links || []).filter(function (x) { return x.rel === 'PAY'; })[0];
+    link = s_(pay ? pay.href : '');
+    if (code >= 300 || !link) throw new Error('PagBank respondeu ' + code + ': ' + r.getContentText().slice(0, 300));
+  } catch (err) {
+    throw new Error('Não foi possível gerar o link no PagBank (código ' + code + '). ' + (err.message || ''));
+  }
+  if (!/^https:\/\//.test(link)) throw new Error('O PagBank não devolveu um link válido (código ' + code + ').');
   if (c.total_estimado) sh.getRange(l, c.total_estimado).setValue(valor);
   if (c.pagamento) sh.getRange(l, c.pagamento).setValue('Aguardando pagamento (PagBank)');
   if (c.link_pagamento) sh.getRange(l, c.link_pagamento).setValue(link);
