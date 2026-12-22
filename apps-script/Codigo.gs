@@ -843,8 +843,8 @@ function esc_(t) { return s_(t).replace(/[&<>"]/g, function (c) { return { '&': 
 
 
 /* ======================= ESTOQUE, RECEITAS E CLIENTES (painel) ======================= */
-/** Planilha "Estoque de Insumos - Sweet Déa" (abas Estoque e Receitas). */
-const ESTOQUE_SS_ID = '1thT5uF4G0maxxikVqx2ea5EplsA3MGfplxymEjK_bH4';
+/** Estoque, receitas e precificação ficam na mesma planilha principal (abas Estoque, Receitas, Parâmetros, Ajustes de preço e Precificação). */
+const ESTOQUE_SS_ID = '1pN9ewbIh5nJIkUbQ00Es3Xcs51e-E88RBFosM8R9qvk';
 const GST_ESTOQUE = ['insumo', 'marca', 'categoria', 'embalagem', 'qtd', 'unidade', 'total', 'minimo', 'custo', 'fornecedor', 'validade', 'dias', 'status', 'obs'];
 const GST_RECEITAS = ['produto', 'tamanho', 'rendimento', 'insumo', 'qtd', 'estoque', 'rende', 'obs'];
 const GST_CLIENTES = ['whatsapp', 'nome', 'total', 'primeiro', 'ultimo', 'aniversario', 'observacoes'];
