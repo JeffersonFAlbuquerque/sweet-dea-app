@@ -326,7 +326,8 @@ function configurarInstagram() {
 }
 
 /** Roda sozinho 1x por semana: renova o token do Instagram e avisa por e-mail se a conexão cair. */
-function renovarTokenInstagram() {
+function renovarTokenInstagram(e) {
+  exigirGatilhoOuDono_(e);
   const props = PropertiesService.getScriptProperties();
   const token = props.getProperty('IG_TOKEN');
   if (!token) return;
@@ -449,6 +450,7 @@ function agendaProximosDias() {
 
 /** Cria as abas com cabeçalhos e exemplos. Não apaga nada que já exista. */
 function setup() {
+  exigirDono_();
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   PropertiesService.getScriptProperties().setProperty('SS_ID', ss.getId());
   ss.setSpreadsheetTimeZone('America/Fortaleza');
@@ -557,6 +559,21 @@ function adminsPainel_() {
 }
 function ehAdmin_(email) { return !!email && adminsPainel_().indexOf(email) >= 0; }
 function exigirAdmin_() { if (!ehAdmin_(emailAtivo_())) throw new Error('Acesso negado.'); }
+
+/*
+ * Toda função sem "_" no final pode ser chamada por quem abre o site (google.script.run).
+ * As rotinas abaixo só rodam para a dona do script (editor) ou pelo próprio gatilho agendado.
+ */
+function exigirDono_() {
+  const email = emailAtivo_();
+  const dono = s_(Session.getEffectiveUser().getEmail()).toLowerCase();
+  if (!email || email !== dono || (adminsPainel_().length && !ehAdmin_(email))) throw new Error('Acesso negado.');
+}
+function exigirGatilhoOuDono_(e) {
+  const uid = e && e.triggerUid ? String(e.triggerUid) : '';
+  if (uid && ScriptApp.getProjectTriggers().some(function (t) { return t.getUniqueId() === uid; })) return;
+  exigirDono_();
+}
 
 function painelPagina_() {
   const email = emailAtivo_();
@@ -1054,6 +1071,7 @@ function pnl_linkPagamento(l, valor) {
  * Essa senha vai no campo "token" dos módulos HTTP do Make.
  */
 function configurarIntegracaoMake() {
+  exigirDono_();
   const p = PropertiesService.getScriptProperties();
   let t = p.getProperty('MAKE_TOKEN');
   if (!t) {
@@ -1166,7 +1184,8 @@ function gst_compras(dias) {
 }
 
 /** Gatilhos de segunda a sábado às 8h, 12h e 18h: manda o resumo para os e-mails da Config (email_aviso). */
-function enviarResumoDiario() {
+function enviarResumoDiario(e) {
+  exigirGatilhoOuDono_(e);
   if (Utilities.formatDate(new Date(), tz_(), 'u') === '7') return; // domingo: não envia
   enviarResumoDiario_();
 }
@@ -1215,7 +1234,8 @@ function enviarResumoDiario_(destino) {
 }
 
 /** Gatilho diário (22h): copia as duas planilhas para a pasta de backups e guarda os últimos 14 dias. */
-function backupSemanal() {
+function backupSemanal(e) {
+  exigirGatilhoOuDono_(e);
   const it = DriveApp.getFoldersByName(BACKUP_PASTA);
   const pasta = it.hasNext() ? it.next() : DriveApp.createFolder(BACKUP_PASTA);
   const quando = Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd');
@@ -1238,6 +1258,7 @@ function backupSemanal() {
  * Também faz o primeiro backup e manda um resumo de teste só para quem executou.
  */
 function configurarRotinas() {
+  exigirDono_();
   ScriptApp.getProjectTriggers().forEach(function (t) {
     if (['enviarResumoDiario', 'backupSemanal'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t);
   });

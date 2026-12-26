@@ -369,7 +369,12 @@ function init(dados) {
   // descarta itens que não existem mais
   S.sacola = S.sacola.filter(function (it) { return it.tipo === 'bolo' || produto(it.nome); });
 
-  if (c.logo) { $('#logo').src = c.logo; $('#logo').hidden = false; $('#marca').hidden = true; }
+  if (c.logo) {
+    var img = $('#logo');
+    img.onload = function () { img.hidden = false; $('#marca').hidden = true; };
+    img.onerror = function () { img.hidden = true; $('#marca').hidden = false; }; // link sem acesso público: mostra o nome
+    img.alt = c.nome; img.src = c.logo;
+  }
   $('#marca').textContent = c.nome;
   if (c.instagram) { var a = $('#insta'); a.href = 'https://instagram.com/' + c.instagram; a.textContent = '@' + c.instagram; a.hidden = false; }
   if (c.aviso) { $('#aviso').textContent = c.aviso; $('#aviso').hidden = false; }
